@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Projections — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .range-input{width:100%;appearance:none;height:4px;background:var(--border-soft);border-radius:2px;outline:none;cursor:pointer;}
+    .range-input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--purple-300);cursor:pointer;}
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="terminal.html" class="sidebar-link"><span class="icon">⚡</span> Terminal</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Research</div>
+    <a href="valuation.html" class="sidebar-link"><span class="icon">🧮</span> Valuation</a>
+    <a href="montecarlo.html" class="sidebar-link"><span class="icon">🎲</span> Monte Carlo</a>
+    <a href="projection.html" class="sidebar-link active"><span class="icon">🔮</span> Projections</a>
+  </div>
+</aside>
+<main class="main-content">
+  <div class="section-label mb-2">🔮 Max Exclusive</div>
+  <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;margin-bottom:0.25rem">AI Price Projections</h1>
+  <p style="color:var(--text-secondary);margin-bottom:2rem">LSTM Neural Network · Macro Overlay · 30/90/180-day forecasts</p>
+
+  <div id="lockedView" style="display:none;text-align:center;padding:4rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-xl)">
+    <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.5rem">Max Plan Only</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">AI Price Projections are exclusive to the Max plan</p>
+    <a href="pricing.html" class="btn btn-primary btn-lg">Upgrade to Max →</a>
+  </div>
+
+  <div id="mainContent">
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">⚙️ Projection Parameters</h3>
+        <div class="form-group">
+          <label class="form-label">Stock Symbol</label>
+          <select class="form-input" id="projSym">
+            <option>RELIANCE</option><option>TCS</option><option>INFY</option><option>HDFCBANK</option><option>SBIN</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Model</label>
+          <select class="form-input" id="projModel">
+            <option>LSTM (Deep Learning)</option><option>ARIMA (Statistical)</option><option>Ensemble (LSTM+ARIMA)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="flex-between mb-1">
+            <label class="form-label" style="margin:0">Macro Influence Weight</label>
+            <span id="macroDisp" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--purple-200)">30%</span>
+          </div>
+          <input type="range" class="range-input" id="macroWeight" min="0" max="100" value="30" oninput="document.getElementById('macroDisp').textContent=this.value+'%'">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Forecast Horizon</label>
+          <select class="form-input" id="projHorizon">
+            <option>30 Days</option><option selected>90 Days</option><option>180 Days</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-full flex-center" style="justify-content:center;background:linear-gradient(135deg,#5a00c8,#9f5af5)" onclick="runProjection()">🔮 Run AI Projection</button>
+      </div>
+
+      <div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1rem" id="projMetrics"></div>
+        <div class="card" style="padding:1rem">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem">Model Confidence</div>
+          <div id="confBars"></div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border-subtle)">
+            ⚠️ AI projections are probabilistic estimates, not guaranteed outcomes. Past performance ≠ future results.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="section-header">
+        <h3>📈 AI Price Projection Chart</h3>
+        <span id="projLabel" style="font-size:0.78rem;color:var(--text-muted)">Run projection to see forecast</span>
+      </div>
+      <div style="height:340px"><canvas id="projChart"></canvas></div>
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-top:0.75rem;font-size:0.78rem">
+        <span style="display:flex;align-items:center;gap:0.4rem"><span style="width:24px;height:2px;background:var(--blue-300);display:inline-block"></span> Historical</span>
+        <span style="display:flex;align-items:center;gap:0.4rem"><span style="width:24px;height:2px;background:var(--purple-300);display:inline-block;border-top:2px dashed"></span> AI Forecast</span>
+        <span style="display:flex;align-items:center;gap:0.4rem"><span style="width:24px;height:6px;background:rgba(159,90,245,0.15);display:inline-block"></span> Confidence Band</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">🌍 Macro Factors Used in Model</h3>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem" id="macroFactors"></div>
+    </div>
+  </div>
+</main>
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    if (!Auth.canAccess('projections')) {
+      document.getElementById('mainContent').style.display='none';
+      document.getElementById('lockedView').style.display='block';
+      return;
+    }
+    buildMacroFactors(); runProjection();
+  });
+
+  let projChartInst = null;
+
+  function runProjection() {
+    const sym = document.getElementById('projSym').value;
+    const horizonStr = document.getElementById('projHorizon').value;
+    const horizon = parseInt(horizonStr);
+    const btn = document.querySelector('[onclick="runProjection()"]');
+    btn.innerHTML = '<span class="spinner"></span> Running AI...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const basePrice = {RELIANCE:2541,TCS:3812,INFY:1456,HDFCBANK:1678,SBIN:812}[sym]||2000;
+      const hist = ChartUtils.generatePriceData(90, basePrice*0.92, 0.012);
+      const lastPrice = hist[hist.length-1].y;
+      const drift = 0.0004 + Math.random()*0.0008;
+      const vol = 0.014;
+
+      // Generate forecast
+      const forecast = []; const upper = []; const lower = [];
+      let p = lastPrice;
+      const now = new Date();
+      for (let i=1; i<=horizon; i++) {
+        p = p * (1 + drift + (Math.random()-0.48)*vol);
+        const band = p * 0.06 * Math.sqrt(i/30);
+        forecast.push({x: new Date(now.getTime()+i*86400000).toISOString().split('T')[0], y: parseFloat(p.toFixed(2))});
+        upper.push(parseFloat((p+band).toFixed(2)));
+        lower.push(parseFloat((p-band).toFixed(2)));
+      }
+
+      const target = forecast[forecast.length-1].y;
+      const upside = ((target-lastPrice)/lastPrice*100).toFixed(1);
+
+      document.getElementById('projMetrics').innerHTML = [
+        {l:'Current Price',v:`₹${lastPrice.toFixed(0)}`,c:'var(--text-primary)'},
+        {l:`${horizonStr} Target`,v:`₹${target.toFixed(0)}`,c:'var(--purple-200)'},
+        {l:'Expected Return',v:(upside>0?'+':'')+upside+'%',c:upside>0?'var(--accent-green)':'var(--accent-red)'},
+      ].map(m=>`<div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1rem;text-align:center"><div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.35rem">${m.l}</div><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:${m.c}">${m.v}</div></div>`).join('');
+
+      document.getElementById('confBars').innerHTML = [
+        {l:'Directional Accuracy',v:72+Math.random()*15,c:'var(--purple-300)'},
+        {l:'Price Range (±10%)',v:61+Math.random()*20,c:'var(--blue-200)'},
+        {l:'Model Fit (R²)',v:0.68+Math.random()*0.18,pct:false,c:'var(--accent-gold)'},
+      ].map(b=>`<div style="margin-bottom:0.75rem"><div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:0.3rem"><span>${b.l}</span><span style="color:${b.c}">${b.pct===false?b.v.toFixed(2):b.v.toFixed(1)+'%'}</span></div><div style="height:5px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:${b.pct===false?b.v*100:b.v}%;height:100%;background:${b.c};border-radius:3px;transition:width 0.8s ease"></div></div></div>`).join('');
+
+      buildProjChart(hist, forecast, upper, lower);
+      document.getElementById('projLabel').textContent = `${sym} · ${horizonStr} forecast · ${document.getElementById('projModel').value}`;
+      btn.innerHTML = '🔮 Run AI Projection';
+      btn.disabled = false;
+      showToast(`Projection complete for ${sym}`, 'success');
+    }, 1400);
+  }
+
+  function buildProjChart(hist, forecast, upper, lower) {
+    const ctx = document.getElementById('projChart').getContext('2d');
+    const histLabels = hist.map(d=>d.x);
+    const forecastLabels = forecast.map(d=>d.x);
+    const allLabels = [...histLabels, ...forecastLabels];
+    const histData = [...hist.map(d=>d.y), ...new Array(forecast.length).fill(null)];
+    const forecastData = [...new Array(hist.length-1).fill(null), hist[hist.length-1].y, ...forecast.map(d=>d.y)];
+    const upperData = [...new Array(hist.length-1).fill(null), hist[hist.length-1].y, ...upper];
+    const lowerData = [...new Array(hist.length-1).fill(null), hist[hist.length-1].y, ...lower];
+
+    if (projChartInst) projChartInst.destroy();
+    const bandGrad = ctx.createLinearGradient(0,0,0,300);
+    bandGrad.addColorStop(0,'rgba(159,90,245,0.15)');
+    bandGrad.addColorStop(1,'rgba(159,90,245,0.0)');
+
+    projChartInst = new Chart(ctx, {
+      type:'line',
+      data:{labels:allLabels,datasets:[
+        {label:'Historical',data:histData,borderColor:'rgba(124,124,255,0.9)',borderWidth:2,pointRadius:0,fill:false,tension:0.4},
+        {label:'Upper Band',data:upperData,borderColor:'transparent',backgroundColor:bandGrad,fill:'+1',pointRadius:0,tension:0.3},
+        {label:'Lower Band',data:lowerData,borderColor:'transparent',backgroundColor:'transparent',fill:false,pointRadius:0,tension:0.3},
+        {label:'AI Forecast',data:forecastData,borderColor:'rgba(159,90,245,0.9)',borderWidth:2.5,borderDash:[6,3],pointRadius:0,fill:false,tension:0.3},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:i=>i.dataset.label!=='Upper Band'&&i.dataset.label!=='Lower Band',backgroundColor:'#0d0d2b',borderColor:'rgba(93,93,245,0.3)',borderWidth:1,bodyColor:'#f0f0ff',padding:10}},scales:{x:{grid:{color:'rgba(100,100,255,0.04)'},ticks:{color:'#5a5a8a',maxTicksLimit:10,font:{size:10}}},y:{grid:{color:'rgba(100,100,255,0.06)'},ticks:{color:'#5a5a8a',font:{size:11}},position:'right'}}}
+    });
+  }
+
+  function buildMacroFactors() {
+    const factors = [
+      {icon:'📊',name:'GDP Growth',val:'6.8%',impact:'Positive',color:'var(--accent-green)'},
+      {icon:'💰',name:'Interest Rates',val:'6.50%',impact:'Neutral',color:'var(--accent-gold)'},
+      {icon:'📈',name:'FII Flows',val:'+₹4.2K Cr',impact:'Positive',color:'var(--accent-green)'},
+      {icon:'🌍',name:'US Markets',val:'S&P +0.5%',impact:'Positive',color:'var(--accent-green)'},
+      {icon:'💵',name:'USD/INR',val:'83.42',impact:'Neutral',color:'var(--accent-gold)'},
+      {icon:'🛢️',name:'Crude Oil',val:'$78/bbl',impact:'Neutral',color:'var(--accent-gold)'},
+      {icon:'📉',name:'Inflation CPI',val:'4.87%',impact:'Positive',color:'var(--accent-green)'},
+      {icon:'⚡',name:'India VIX',val:'13.42',impact:'Positive',color:'var(--accent-green)'},
+    ];
+    document.getElementById('macroFactors').innerHTML = factors.map(f=>`
+      <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1rem;text-align:center">
+        <div style="font-size:1.5rem;margin-bottom:0.4rem">${f.icon}</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem">${f.name}</div>
+        <div style="font-family:var(--font-mono);font-size:0.85rem;font-weight:600;margin-bottom:0.3rem">${f.val}</div>
+        <div style="font-size:0.7rem;font-weight:700;color:${f.color}">${f.impact}</div>
+      </div>`).join('');
+  }
+
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50));
+</script>
+</body>
+</html>

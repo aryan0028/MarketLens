@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .dash-header { margin-bottom: 2rem; }
+    .dash-header h1 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .dash-header p  { color: var(--text-secondary); font-size: 0.9rem; }
+
+    /* METRIC CARDS */
+    .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2rem; }
+    @media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}}
+
+    .metric-card {
+      background: var(--grad-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      transition: var(--t-mid);
+    }
+    .metric-card:hover { border-color: var(--border-mid); }
+    .metric-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .metric-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .metric-change { font-family: var(--font-mono); font-size: 0.8rem; }
+
+    /* LAYOUT */
+    .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media(max-width:1000px){.dash-grid{grid-template-columns:1fr}}
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .section-header h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+
+    /* WATCHLIST */
+    .wl-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .wl-item:last-child { border-bottom: none; }
+    .wl-sym { font-weight: 700; font-size: 0.875rem; }
+    .wl-name { font-size: 0.75rem; color: var(--text-muted); }
+    .wl-price { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 600; text-align: right; }
+
+    /* QUICK ACTIONS */
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 2rem; }
+    .qa-btn {
+      background: var(--grad-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--t-mid);
+      text-decoration: none;
+      display: block;
+    }
+    .qa-btn:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+    .qa-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .qa-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+
+    /* NEWS */
+    .news-item { padding: 0.9rem 0; border-bottom: 1px solid var(--border-subtle); }
+    .news-item:last-child { border-bottom: none; }
+    .news-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.25rem; line-height: 1.4; }
+    .news-meta { font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 1rem; }
+    .news-tag { color: var(--blue-200); }
+
+    /* AI SIGNAL BANNER */
+    .signal-banner {
+      background: linear-gradient(135deg, rgba(0,230,118,0.08), rgba(0,212,255,0.08));
+      border: 1px solid rgba(0,230,118,0.2);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .signal-dot { width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 8px var(--accent-green); flex-shrink: 0; animation: blink 1.5s infinite; }
+    .signal-text { font-size: 0.875rem; }
+    .signal-text strong { color: var(--accent-green); }
+
+    /* PORTFOLIO MINI */
+    .portfolio-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; }
+    .portfolio-bar-wrap { flex: 1; margin: 0 1rem; height: 4px; background: var(--border-subtle); border-radius: 2px; overflow: hidden; }
+    .portfolio-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  </style>
+</head>
+<body>
+
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html" class="active">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="dashboard.html" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+    <a href="terminal.html"  class="sidebar-link"><span class="icon">⚡</span> Terminal</a>
+    <a href="markets.html"   class="sidebar-link"><span class="icon">📊</span> Markets</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Research</div>
+    <a href="valuation.html"   class="sidebar-link"><span class="icon">🧮</span> Valuation</a>
+    <a href="montecarlo.html"  class="sidebar-link"><span class="icon">🎲</span> Monte Carlo</a>
+    <a href="projection.html"  class="sidebar-link" id="projLink"><span class="icon">🔮</span> Projections</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Assets</div>
+    <a href="derivatives.html" class="sidebar-link"><span class="icon">📉</span> Derivatives</a>
+    <a href="currency.html"    class="sidebar-link"><span class="icon">💱</span> Currency</a>
+    <a href="commodities.html" class="sidebar-link"><span class="icon">🥇</span> Commodities</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Community</div>
+    <a href="blog.html"        class="sidebar-link"><span class="icon">📰</span> Blog & News</a>
+    <a href="reviews.html"     class="sidebar-link"><span class="icon">⭐</span> Reviews</a>
+  </div>
+  <div style="padding:1rem;margin-top:1rem">
+    <div id="planCard" style="background:var(--bg-elevated);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:1rem;text-align:center">
+      <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.5rem">CURRENT PLAN</div>
+      <div id="planName" style="font-family:var(--font-display);font-size:1.1rem;font-weight:800;margin-bottom:0.75rem">FREE</div>
+      <a href="pricing.html" class="btn btn-primary w-full flex-center" style="font-size:0.8rem;padding:0.5rem;justify-content:center">Upgrade →</a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- SIGNAL BANNER -->
+  <div class="signal-banner">
+    <div class="signal-dot"></div>
+    <div class="signal-text">
+      🤖 <strong>AI Signal:</strong> NIFTY50 shows bullish breakout above 24,800 resistance. 
+      RSI at 62 — momentum building. <strong>RELIANCE</strong> & <strong>TCS</strong> showing accumulation patterns.
+      <a href="terminal.html" style="color:var(--accent-cyan);margin-left:0.5rem">→ Full Analysis</a>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="dash-header">
+    <h1 id="dashGreeting">Good Morning, Investor 👋</h1>
+    <p>Market open | NIFTY50: 24,856 ▲ +0.84% | NSE | <span style="color:var(--accent-green)">● Live</span></p>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">NIFTY 50</div>
+      <div class="metric-value text-green">24,856</div>
+      <div class="metric-change text-green">▲ +207.4 (+0.84%)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">SENSEX</div>
+      <div class="metric-value text-green">81,543</div>
+      <div class="metric-change text-green">▲ +615.8 (+0.76%)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">BANK NIFTY</div>
+      <div class="metric-value text-red">53,210</div>
+      <div class="metric-change text-red">▼ -171.4 (-0.32%)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">INDIA VIX</div>
+      <div class="metric-value" style="color:var(--accent-gold)">13.42</div>
+      <div class="metric-change text-green">▼ -0.87 (-6.1%)</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="dash-grid">
+
+    <!-- LEFT: Chart -->
+    <div class="card" style="padding:1.5rem">
+      <div class="section-header">
+        <h3>📈 NIFTY 50 — Live Chart</h3>
+        <div class="tabs" style="margin:0">
+          <button class="tab-btn active" onclick="loadChart('1D',this)">1D</button>
+          <button class="tab-btn" onclick="loadChart('1W',this)">1W</button>
+          <button class="tab-btn" onclick="loadChart('1M',this)">1M</button>
+          <button class="tab-btn" onclick="loadChart('3M',this)">3M</button>
+        </div>
+      </div>
+      <div style="height:280px">
+        <canvas id="niftyChart"></canvas>
+      </div>
+    </div>
+
+    <!-- RIGHT: Watchlist + Quick Actions -->
+    <div>
+      <!-- Quick Actions -->
+      <div class="quick-actions mb-3">
+        <a href="terminal.html" class="qa-btn">
+          <div class="qa-icon">⚡</div>
+          <div class="qa-label">AI Terminal</div>
+        </a>
+        <a href="valuation.html" class="qa-btn">
+          <div class="qa-icon">🧮</div>
+          <div class="qa-label">DCF Valuation</div>
+        </a>
+        <a href="montecarlo.html" class="qa-btn">
+          <div class="qa-icon">🎲</div>
+          <div class="qa-label">Monte Carlo</div>
+        </a>
+        <a href="markets.html" class="qa-btn">
+          <div class="qa-icon">🔍</div>
+          <div class="qa-label">Screener</div>
+        </a>
+      </div>
+
+      <!-- Watchlist -->
+      <div class="card">
+        <div class="section-header">
+          <h3>⭐ Watchlist</h3>
+          <button class="btn btn-ghost" style="font-size:0.75rem;padding:0.3rem 0.7rem">+ Add</button>
+        </div>
+        <div id="watchlist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECOND ROW -->
+  <div class="dash-grid">
+
+    <!-- Sector Performance -->
+    <div class="card">
+      <div class="section-header">
+        <h3>📊 Sector Heatmap</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted)">Today</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem" id="sectorHeat"></div>
+    </div>
+
+    <!-- Latest News -->
+    <div class="card">
+      <div class="section-header">
+        <h3>📰 Market News</h3>
+        <a href="blog.html" style="font-size:0.75rem;color:var(--blue-200)">View all →</a>
+      </div>
+      <div id="newsFeed"></div>
+    </div>
+  </div>
+
+  <!-- TOP MOVERS -->
+  <div class="card mt-4">
+    <div class="section-header">
+      <h3>🚀 Top Movers Today</h3>
+      <div class="tabs" style="margin:0">
+        <button class="tab-btn active" id="moversGainBtn" onclick="renderMovers('gain',this)">Gainers</button>
+        <button class="tab-btn" onclick="renderMovers('loss',this)">Losers</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Symbol</th><th>Company</th><th>Price</th>
+            <th>Change</th><th>Volume</th><th>52W</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="moversBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  // Auth guard
+  // Wrap in 'load' to ensure Chart.js from CDN is ready
+  window.addEventListener('load', () => {
+    const user = Auth.getUser();
+    if (!user) { window.location.href = 'login.html'; return; }
+
+    console.log('MarketLens Dashboard: Initializing...');
+
+    // Greeting
+    const h = new Date().getHours();
+    const g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+    const greetEl = document.getElementById('dashGreeting');
+    if (greetEl) greetEl.textContent = `${g}, ${user.name.split(' ')[0]} 👋`;
+
+    // Plan card
+    const planEl = document.getElementById('planName');
+    if (planEl) {
+      planEl.textContent = (user.plan || 'free').toUpperCase();
+      if (user.plan === 'max') planEl.style.color = 'var(--accent-gold)';
+      if (user.plan === 'pro') planEl.style.color = 'var(--accent-cyan)';
+    }
+
+    // Projections lock
+    const projLink = document.getElementById('projLink');
+    if (projLink && !Auth.canAccess('projections')) {
+      projLink.style.opacity = '0.5';
+    }
+
+    if (typeof Chart !== 'undefined') {
+      buildNiftyChart('1D');
+    } else {
+      console.error('Chart.js not loaded');
+    }
+
+    buildWatchlist();
+    buildSectorHeat();
+    buildNews();
+    
+    const moversBtn = document.getElementById('moversGainBtn');
+    if (moversBtn) renderMovers('gain', moversBtn);
+  });
+
+  // NIFTY CHART
+  let niftyChartInst = null;
+  function buildNiftyChart(period) {
+    const canvas = document.getElementById('niftyChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    // Fixed syntax error: removed the '1:' before the object literal
+    const daysMap = { '1D': 1, '1W': 7, '1M': 30, '3M': 90 };
+    const days = daysMap[period] || 1;
+    const pts = period === '1D' ? 48 : days;
+    const data = ChartUtils.generatePriceData(pts, 24200, period==='1D'?0.003:0.012);
+
+    if (niftyChartInst) niftyChartInst.destroy();
+    const grad = ChartUtils.gradient(ctx, '93,93,245');
+    niftyChartInst = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d=>d.x),
+        datasets: [{
+          data: data.map(d=>d.y),
+          borderColor: '#7c7cff', borderWidth: 2,
+          backgroundColor: grad, fill: true,
+          tension: 0.4, pointRadius: 0,
+        }]
+      },
+      options: { ...ChartUtils.defaultOptions(), animation: { duration: 600 } }
+    });
+  }
+
+  function loadChart(period, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildNiftyChart(period);
+  }
+
+  // WATCHLIST
+  const WL_STOCKS = [
+    {sym:'RELIANCE',name:'Reliance Industries',price:'2,541.30',chg:'+1.24%',up:true},
+    {sym:'TCS',name:'Tata Consultancy',price:'3,812.55',chg:'+0.67%',up:true},
+    {sym:'INFY',name:'Infosys Ltd',price:'1,456.20',chg:'-0.34%',up:false},
+    {sym:'HDFCBANK',name:'HDFC Bank',price:'1,678.90',chg:'+0.89%',up:true},
+    {sym:'WIPRO',name:'Wipro Ltd',price:'478.30',chg:'+0.56%',up:true},
+  ];
+
+  function buildWatchlist() {
+    document.getElementById('watchlist').innerHTML = WL_STOCKS.map(s => `
+      <div class="wl-item">
+        <div>
+          <div class="wl-sym">${s.sym}</div>
+          <div class="wl-name">${s.name}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="wl-price">₹${s.price}</div>
+          <div class="metric-change ${s.up?'text-green':'text-red'}">${s.up?'▲':'▼'} ${s.chg}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // SECTOR HEATMAP
+  const SECTORS = [
+    {name:'IT',chg:+1.24,up:true},{name:'Banking',chg:-0.32,up:false},
+    {name:'FMCG',chg:+0.45,up:true},{name:'Auto',chg:+2.14,up:true},
+    {name:'Pharma',chg:-0.67,up:false},{name:'Energy',chg:+0.89,up:true},
+    {name:'Metal',chg:+1.56,up:true},{name:'Realty',chg:-1.20,up:false},
+  ];
+
+  function buildSectorHeat() {
+    document.getElementById('sectorHeat').innerHTML = SECTORS.map(s => {
+      const intensity = Math.min(Math.abs(s.chg) / 3, 1);
+      const bg = s.up
+        ? `rgba(0,230,118,${0.08 + intensity*0.2})`
+        : `rgba(255,71,87,${0.08 + intensity*0.2})`;
+      const border = s.up ? 'rgba(0,230,118,0.25)' : 'rgba(255,71,87,0.25)';
+      return `
+        <div style="background:${bg};border:1px solid ${border};border-radius:var(--radius-sm);padding:0.75rem;text-align:center;cursor:pointer;transition:var(--t-fast)" onmouseover="this.style.filter='brightness(1.2)'" onmouseout="this.style.filter=''">
+          <div style="font-size:0.75rem;font-weight:700;margin-bottom:0.2rem">${s.name}</div>
+          <div style="font-family:var(--font-mono);font-size:0.8rem;color:${s.up?'var(--accent-green)':'var(--accent-red)'}">${s.up?'+':''}${s.chg}%</div>
+        </div>`;
+    }).join('');
+  }
+
+  // NEWS
+  const NEWS = [
+    {title:'RBI holds repo rate at 6.5%; signals accommodative stance',time:'2h ago',tag:'Macro'},
+    {title:'RELIANCE Q3 results beat estimates; Jio growth strong',time:'4h ago',tag:'Earnings'},
+    {title:'IT sector rally continues; TCS, Infosys lead gains',time:'5h ago',tag:'Sector'},
+    {title:'FII net buyers at ₹4,200 Cr; DII sell ₹1,800 Cr',time:'6h ago',tag:'Flows'},
+  ];
+
+  function buildNews() {
+    document.getElementById('newsFeed').innerHTML = NEWS.map(n => `
+      <div class="news-item">
+        <div class="news-title">${n.title}</div>
+        <div class="news-meta"><span class="news-tag">${n.tag}</span><span>${n.time}</span></div>
+      </div>`).join('');
+  }
+
+  // MOVERS
+  const GAINERS = [
+    {sym:'TATAMOTORS',name:'Tata Motors',price:'956.70',chg:'+2.14%',vol:'1.2Cr',wk:'652-975'},
+    {sym:'BAJAJFINSV',name:'Bajaj Finserv',price:'1,845.30',chg:'+1.87%',vol:'45L',wk:'1,420-1,890'},
+    {sym:'RELIANCE',name:'Reliance Ind.',price:'2,541.30',chg:'+1.24%',vol:'2.1Cr',wk:'2,180-2,620'},
+    {sym:'SBIN',name:'State Bank',price:'812.40',chg:'+1.45%',vol:'3.4Cr',wk:'543-840'},
+    {sym:'INFY',name:'Infosys',price:'1,810.55',chg:'+1.32%',vol:'98L',wk:'1,358-1,870'},
+  ];
+  const LOSERS = [
+    {sym:'HDFCBANK',name:'HDFC Bank',price:'1,623.45',chg:'-0.89%',vol:'1.8Cr',wk:'1,363-1,795'},
+    {sym:'WIPRO',name:'Wipro',price:'472.30',chg:'-0.56%',vol:'60L',wk:'388-528'},
+    {sym:'AXISBANK',name:'Axis Bank',price:'1,102.55',chg:'-0.67%',vol:'72L',wk:'916-1,195'},
+    {sym:'POWERGRID',name:'Power Grid',price:'312.40',chg:'-1.12%',vol:'1.1Cr',wk:'207-336'},
+    {sym:'COALINDIA',name:'Coal India',price:'445.20',chg:'-0.98%',vol:'2.2Cr',wk:'339-496'},
+  ];
+
+  function renderMovers(type, btn) {
+    document.querySelectorAll('#moversGainBtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const data = type === 'gain' ? GAINERS : LOSERS;
+    document.getElementById('moversBody').innerHTML = data.map(s => `
+      <tr>
+        <td><strong>${s.sym}</strong></td>
+        <td style="color:var(--text-secondary)">${s.name}</td>
+        <td>₹${s.price}</td>
+        <td class="${type==='gain'?'badge-up':'badge-down'}">${type==='gain'?'▲':'▼'} ${s.chg}</td>
+        <td style="color:var(--text-muted)">${s.vol}</td>
+        <td style="color:var(--text-muted);font-size:0.78rem">${s.wk}</td>
+        <td>
+          <a href="terminal.html?sym=${s.sym}" class="btn btn-cyan" style="font-size:0.75rem;padding:0.3rem 0.7rem">Analyze</a>
+        </td>
+      </tr>`).join('');
+  }
+</script>
+</body>
+</html>

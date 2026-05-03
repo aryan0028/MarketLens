@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    body { background: var(--bg-void); }
+
+    .signup-page { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .signup-nav {
+      padding: 1.25rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .signup-nav .brand { font-family:var(--font-display); font-size:1.4rem; font-weight:800; }
+    .signup-nav .brand span { color:var(--blue-200); }
+
+    /* STEP INDICATOR */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 2rem;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .step-item .s-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--border-subtle);
+      border: 2px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      color: var(--text-muted);
+      transition: var(--t-mid);
+    }
+    .step-item.active .s-num { background: var(--grad-accent); border-color: transparent; color: #fff; box-shadow: var(--glow-sm); }
+    .step-item.done .s-num { background: rgba(0,230,118,0.15); border-color: var(--accent-green); color: var(--accent-green); }
+    .step-item .s-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); transition: var(--t-mid); }
+    .step-item.active .s-label { color: var(--text-primary); }
+    .step-connector { width: 60px; height: 1px; background: var(--border-soft); margin: 0 0.5rem; }
+
+    /* PLANS */
+    .plans-section { padding: 1rem 2rem 3rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .plans-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem; }
+    .plans-sub { text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    @media(max-width:800px){ .plans-grid{grid-template-columns:1fr} }
+
+    .plan-card {
+      background: var(--grad-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      cursor: pointer;
+      transition: var(--t-mid);
+      position: relative;
+      overflow: hidden;
+    }
+    .plan-card:hover { border-color: var(--border-mid); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,30,0.4); }
+    .plan-card.selected { border-color: var(--blue-300); box-shadow: 0 0 30px rgba(93,93,245,0.25); }
+    .plan-card.popular { border-color: var(--purple-400); }
+    .plan-card.popular.selected { border-color: var(--purple-300); box-shadow: 0 0 30px rgba(140,60,240,0.3); }
+
+    .popular-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--grad-accent);
+      color: #fff;
+      font-size: 0.65rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 20px;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+
+    .plan-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .plan-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .plan-tagline { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+    .plan-price {
+      display: flex; align-items: baseline; gap: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .plan-price .currency { font-size: 1rem; color: var(--text-secondary); align-self: flex-start; margin-top: 0.5rem; }
+    .plan-price .amount { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; }
+    .plan-price .period { font-size: 0.8rem; color: var(--text-muted); }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.75rem; }
+    .plan-features li {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .plan-features li .chk { font-size: 0.8rem; }
+    .plan-features li .chk.yes { color: var(--accent-green); }
+    .plan-features li .chk.no  { color: var(--text-dim); }
+    .plan-features li.locked { color: var(--text-dim); }
+
+    .plan-select-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: var(--t-mid);
+    }
+    .btn-plan-free   { background: var(--border-subtle); color: var(--text-secondary); border: 1px solid var(--border-soft); }
+    .btn-plan-pro    { background: var(--grad-accent); color: #fff; box-shadow: 0 4px 20px rgba(93,93,245,0.35); }
+    .btn-plan-max    { background: var(--grad-gold); color: var(--bg-void); box-shadow: 0 4px 20px rgba(245,200,66,0.3); }
+    .plan-select-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+    /* FORM STEP */
+    .form-step { max-width: 480px; margin: 0 auto; padding: 0 2rem 3rem; display: none; }
+    .form-step.active { display: block; }
+    .form-step-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem; }
+    .form-step-sub { text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    /* PAYMENT STEP */
+    .payment-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .payment-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem; }
+    .payment-row.total { font-weight: 700; font-size: 1rem; padding-top: 0.75rem; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); }
+
+    .card-input-group {
+      position: relative;
+    }
+    .card-icon {
+      position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+      font-size: 1.2rem;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 0.9rem;
+      background: var(--grad-accent); border: none; border-radius: var(--radius-sm);
+      color: #fff; font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: var(--t-mid);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      box-shadow: 0 4px 20px rgba(93,93,245,0.4);
+    }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(93,93,245,0.55); }
+
+    /* SUCCESS */
+    .success-screen {
+      text-align: center; padding: 4rem 2rem;
+      max-width: 500px; margin: 0 auto;
+      display: none;
+    }
+    .success-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+    .success-title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .success-sub { color: var(--text-secondary); margin-bottom: 2rem; }
+
+    /* selected plan summary */
+    .selected-plan-bar {
+      display: none;
+      background: rgba(93,93,245,0.08);
+      border: 1px solid rgba(93,93,245,0.2);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      align-items: center; justify-content: space-between;
+    }
+  </style>
+</head>
+<body class="signup-page">
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary active">Get Started</a>
+  </div>
+</nav>
+
+<div style="padding-top: var(--nav-h)">
+  <div class="signup-nav" style="border:none; justify-content: center;">
+    <div class="step-bar" id="stepBar">
+      <div class="step-item active" id="step1">
+        <div class="s-num">1</div>
+        <div class="s-label">Choose Plan</div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" id="step2">
+        <div class="s-num">2</div>
+        <div class="s-label">Your Details</div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" id="step3">
+        <div class="s-num">3</div>
+        <div class="s-label">Payment</div>
+      </div>
+    </div>
+    <a href="login.html" style="font-size:0.875rem;color:var(--text-secondary)">Already a member? <span style="color:var(--blue-200)">Sign in</span></a>
+  </div>
+
+  <!-- STEP 1: PLAN SELECTION -->
+  <div id="stepPlans" style="padding:0 2rem 3rem;max-width:1100px;margin:0 auto;width:100%">
+    <h2 class="plans-title mt-4">Choose Your Plan</h2>
+    <p class="plans-sub">Start free and upgrade anytime. All plans include a 7-day trial of premium features.</p>
+
+    <div class="plans-grid">
+
+      <!-- FREE -->
+      <div class="plan-card" id="planFree" onclick="selectPlan('free')">
+        <div class="plan-icon">🌱</div>
+        <div class="plan-name">Free</div>
+        <div class="plan-tagline">Perfect to explore the platform</div>
+        <div class="plan-price">
+          <span class="currency">₹</span>
+          <span class="amount">0</span>
+          <span class="period">/ forever</span>
+        </div>
+        <ul class="plan-features">
+          <li><span class="chk yes">✓</span> Market insights & news feed</li>
+          <li><span class="chk yes">✓</span> Basic price charts (5 stocks)</li>
+          <li><span class="chk yes">✓</span> Watchlist (up to 5)</li>
+          <li><span class="chk yes">✓</span> NSE/BSE index data</li>
+          <li><span class="chk yes">✓</span> Daily market summary</li>
+          <li class="locked"><span class="chk no">✗</span> Research reports</li>
+          <li class="locked"><span class="chk no">✗</span> DCF Valuation</li>
+          <li class="locked"><span class="chk no">✗</span> Monte Carlo sim</li>
+          <li class="locked"><span class="chk no">✗</span> Derivatives data</li>
+          <li class="locked"><span class="chk no">✗</span> AI Price Projections</li>
+        </ul>
+        <button class="plan-select-btn btn-plan-free">Get Started Free</button>
+      </div>
+
+      <!-- PRO -->
+      <div class="plan-card popular" id="planPro" onclick="selectPlan('pro')">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-icon">⚡</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-tagline">For serious retail investors</div>
+        <div class="plan-price">
+          <span class="currency">₹</span>
+          <span class="amount">499</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li><span class="chk yes">✓</span> Everything in Free</li>
+          <li><span class="chk yes">✓</span> Unlimited watchlist & charts</li>
+          <li><span class="chk yes">✓</span> AI Research reports</li>
+          <li><span class="chk yes">✓</span> DCF Valuation engine</li>
+          <li><span class="chk yes">✓</span> Monte Carlo simulation</li>
+          <li><span class="chk yes">✓</span> Derivatives & F&O data</li>
+          <li><span class="chk yes">✓</span> Currency & Forex analysis</li>
+          <li><span class="chk yes">✓</span> Stock screener (50+ filters)</li>
+          <li><span class="chk yes">✓</span> Commodities tracking</li>
+          <li class="locked"><span class="chk no">✗</span> AI Price Projections</li>
+        </ul>
+        <button class="plan-select-btn btn-plan-pro">Start Pro Trial</button>
+      </div>
+
+      <!-- MAX -->
+      <div class="plan-card" id="planMax" onclick="selectPlan('max')">
+        <div class="plan-icon">🚀</div>
+        <div class="plan-name">Max</div>
+        <div class="plan-tagline">Institutional-grade tools</div>
+        <div class="plan-price">
+          <span class="currency">₹</span>
+          <span class="amount">999</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li><span class="chk yes">✓</span> Everything in Pro</li>
+          <li><span class="chk yes" style="color:var(--accent-gold)">✓</span> AI Price Projections (ML)</li>
+          <li><span class="chk yes" style="color:var(--accent-gold)">✓</span> Deep AI Analysis</li>
+          <li><span class="chk yes" style="color:var(--accent-gold)">✓</span> Full AI Terminal access</li>
+          <li><span class="chk yes" style="color:var(--accent-gold)">✓</span> Portfolio risk analytics</li>
+          <li><span class="chk yes" style="color:var(--accent-gold)">✓</span> Macro economic overlay</li>
+          <li><span class="chk yes">✓</span> Priority data refresh</li>
+          <li><span class="chk yes">✓</span> Export to Excel/PDF</li>
+          <li><span class="chk yes">✓</span> Email alerts & signals</li>
+          <li><span class="chk yes">✓</span> Dedicated support</li>
+        </ul>
+        <button class="plan-select-btn btn-plan-max">Start Max Trial →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: DETAILS FORM -->
+  <div class="form-step" id="stepDetails">
+    <h2 class="form-step-title">Create Your Account</h2>
+    <p class="form-step-sub">Fill in your details to get started with MarketLens</p>
+
+    <div class="selected-plan-bar" id="selectedPlanBar">
+      <span>Selected plan: <strong id="selectedPlanName"></strong></span>
+      <button onclick="goToStep(1)" style="background:none;border:none;color:var(--blue-200);cursor:pointer;font-size:0.8rem">Change</button>
+    </div>
+
+    <form id="detailsForm" onsubmit="return false;">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" id="fname" placeholder="Rahul" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" id="lname" placeholder="Sharma" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="regPassword" placeholder="Min. 8 characters" minlength="8" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" class="form-input" id="regPassword2" placeholder="Repeat password" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone (Optional)</label>
+        <input type="tel" class="form-input" id="phone" placeholder="+91 98765 43210">
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:1.5rem">
+        <input type="checkbox" id="agree" style="margin-top:3px;accent-color:var(--blue-300)" required>
+        <label for="agree" style="font-size:0.8rem;color:var(--text-secondary);cursor:pointer;line-height:1.5">
+          I agree to the <a href="#" style="color:var(--blue-200)">Terms of Service</a> and <a href="#" style="color:var(--blue-200)">Privacy Policy</a>. This is an academic project.
+        </label>
+      </div>
+      <button type="submit" class="submit-btn">Continue to Payment →</button>
+      <div style="text-align:center;margin-top:1rem;font-size:0.8rem;color:var(--text-muted)">
+        🔒 Your information is secure and encrypted
+      </div>
+    </form>
+  </div>
+
+  <!-- STEP 3: PAYMENT -->
+  <div class="form-step" id="stepPayment">
+    <h2 class="form-step-title">Payment Details</h2>
+    <p class="form-step-sub">Secure payment powered by Razorpay</p>
+
+    <div class="payment-box" id="orderSummary">
+      <div style="font-weight:700;margin-bottom:1rem;font-size:0.9rem;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase">Order Summary</div>
+      <div class="payment-row"><span>Plan</span><span id="payPlanName">—</span></div>
+      <div class="payment-row"><span>Duration</span><span>1 Month</span></div>
+      <div class="payment-row"><span>Subtotal</span><span id="paySubtotal">—</span></div>
+      <div class="payment-row"><span>GST (18%)</span><span id="payGst">—</span></div>
+      <div class="payment-row total"><span>Total</span><span id="payTotal">—</span></div>
+    </div>
+
+    <div style="background:rgba(93,93,245,0.08);border:1px solid rgba(93,93,245,0.2);border-radius:var(--radius-md);padding:1rem;font-size:0.82rem;color:var(--text-secondary);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem">
+      <span style="font-size:1.2rem">🔒</span>
+      <span>Payments are securely processed by <strong style="color:var(--blue-200)">Razorpay</strong>. Your card details are never stored on our servers.</span>
+    </div>
+
+    <button class="submit-btn" id="payBtn" onclick="initiateRazorpay()">
+      💳 Pay with Razorpay
+    </button>
+
+    <!-- hidden form for free plan -->
+    <form id="paymentForm" style="display:none"></form>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon animate-float">🎉</div>
+    <h2 class="success-title">You're In!</h2>
+    <p class="success-sub">Your MarketLens account has been created. Welcome to institutional-grade equity research.</p>
+    <div style="background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:2rem;text-align:left">
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem">ACCOUNT DETAILS</div>
+      <div id="successDetails" style="font-size:0.875rem;font-family:var(--font-mono);color:var(--text-secondary)"></div>
+    </div>
+    <a href="dashboard.html" class="btn btn-primary btn-lg w-full flex-center" style="justify-content:center">
+      ⚡ Open Dashboard →
+    </a>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="/static/js/main.js"></script>
+  <script>
+    let selectedPlan = 'free';
+    let userData = {};
+
+    const PLANS = {
+      free: { name: 'Free', price: 0 },
+      pro:  { name: 'Pro',  price: 499 },
+      max:  { name: 'Max',  price: 999 },
+    };
+
+    function selectPlan(plan) {
+      selectedPlan = plan;
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('plan' + plan.charAt(0).toUpperCase() + plan.slice(1)).classList.add('selected');
+      goToStep(2);
+    }
+
+    function goToStep(n) {
+      document.getElementById('stepPlans').style.display = n === 1 ? 'block' : 'none';
+      document.getElementById('stepDetails').classList.toggle('active', n === 2);
+      document.getElementById('stepPayment').classList.toggle('active', n === 3);
+      document.getElementById('successScreen').style.display = n === 4 ? 'block' : 'none';
+
+      ['step1','step2','step3'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','done');
+        if (i + 1 < n) el.classList.add('done');
+        else if (i + 1 === n) el.classList.add('active');
+      });
+
+      if (n === 2) {
+        const bar = document.getElementById('selectedPlanBar');
+        bar.style.display = 'flex';
+        document.getElementById('selectedPlanName').textContent = PLANS[selectedPlan].name + (PLANS[selectedPlan].price > 0 ? ` — ₹${PLANS[selectedPlan].price}/mo` : ' (Free)');
+      }
+
+      if (n === 3) {
+        const p = PLANS[selectedPlan];
+        document.getElementById('payPlanName').textContent = p.name;
+        document.getElementById('paySubtotal').textContent = `₹${p.price}`;
+        const gst = Math.round(p.price * 0.18);
+        document.getElementById('payGst').textContent = `₹${gst}`;
+        document.getElementById('payTotal').textContent = `₹${p.price + gst}`;
+      }
+    }
+
+    document.getElementById('detailsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('regPassword').value;
+      const p2 = document.getElementById('regPassword2').value;
+      if (p1 !== p2) { showToast('Passwords do not match', 'error'); return; }
+      userData = {
+        name: document.getElementById('fname').value + ' ' + document.getElementById('lname').value,
+        email: document.getElementById('regEmail').value,
+        password: p1,
+        plan: selectedPlan,
+      };
+      if (selectedPlan === 'free') {
+        registerUser();
+      } else {
+        goToStep(3);
+      }
+    });
+
+    function initiateRazorpay() {
+      const p = PLANS[selectedPlan];
+      const totalPaise = Math.round((p.price + Math.round(p.price * 0.18)) * 100);
+      const options = {
+        key: 'rzp_test_STKTI6nuictqWq',
+        amount: totalPaise,
+        currency: 'INR',
+        name: 'MarketLens',
+        description: `${p.name} Plan — 1 Month`,
+        image: '',
+        prefill: {
+          name: userData.name,
+          email: userData.email,
+          contact: ''
+        },
+        notes: { plan: selectedPlan },
+        theme: { color: '#5b5bf5' },
+        handler: function(response) {
+          // Payment success callback
+          userData.razorpay_payment_id = response.razorpay_payment_id;
+          showToast('Payment successful! 🎉', 'success');
+          registerUser();
+        },
+        modal: {
+          ondismiss: function() {
+            showToast('Payment cancelled. You can try again.', 'info');
+          }
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.on('payment.failed', function(response) {
+        showToast('Payment failed: ' + response.error.description, 'error');
+      });
+      rzp.open();
+    }
+
+    async function registerUser() {
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: userData.name,
+            email: userData.email,
+            password: userData.password,
+            plan: userData.plan
+          })
+        });
+        const data = await response.json();
+        
+        if (data.ok) {
+          Auth.setUser(data.user);
+          // Show success
+          goToStep(4);
+          document.getElementById('successDetails').innerHTML = `
+            Name: ${data.user.name}<br>
+            Email: ${data.user.email}<br>
+            Plan: ${PLANS[data.user.plan].name.toUpperCase()}<br>
+            Status: ACTIVE ✓
+          `;
+          showToast('Account created successfully! Redirecting... 🎉', 'success');
+          setTimeout(() => window.location.href = '/dashboard.html', 2000);
+        } else {
+          showToast(data.msg || 'Registration failed', 'error');
+        }
+      } catch (err) {
+        showToast('Server error. Please try again.', 'error');
+      }
+    }
+
+    // Check URL params for pre-selected plan
+    const urlPlan = new URLSearchParams(window.location.search).get('plan');
+    if (urlPlan && PLANS[urlPlan]) { selectPlan(urlPlan); }
+  </script>
+</body>
+</html>

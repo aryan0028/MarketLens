@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research & Blog — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    .page-hero { padding:calc(var(--nav-h)+36px+3rem) 0 3rem; background:var(--grad-hero); border-bottom:1px solid var(--border-subtle); }
+    .page-hero h1 { font-family:var(--font-display); font-size:2.5rem; font-weight:800; margin-bottom:0.5rem; }
+    .page-hero p { color:var(--text-secondary); font-size:1.05rem; }
+
+    .blog-layout { display:grid; grid-template-columns:1fr 320px; gap:2rem; }
+    @media(max-width:1000px){ .blog-layout{grid-template-columns:1fr} }
+
+    /* FEATURED */
+    .featured-post {
+      background:var(--grad-card); border:1px solid var(--border-subtle); border-radius:var(--radius-xl);
+      overflow:hidden; cursor:pointer; transition:var(--t-mid); margin-bottom:2rem;
+    }
+    .featured-post:hover { border-color:var(--border-mid); transform:translateY(-3px); box-shadow:0 20px 50px rgba(0,0,30,0.5); }
+    .featured-banner { height:200px; background:linear-gradient(135deg,#0f0f4a,#1e0050,#0a1a3a); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .featured-banner .chart-preview { font-size:5rem; opacity:0.3; }
+    .featured-banner::after { content:'FEATURED'; position:absolute; top:1rem; left:1rem; background:var(--grad-accent); color:#fff; font-size:0.65rem; font-weight:800; letter-spacing:0.1em; padding:3px 10px; border-radius:20px; }
+    .featured-content { padding:1.75rem; }
+    .post-tag { display:inline-flex; padding:3px 9px; background:rgba(93,93,245,0.12); border:1px solid rgba(93,93,245,0.2); border-radius:20px; font-size:0.72rem; font-weight:700; color:var(--blue-200); margin-bottom:0.75rem; }
+    .featured-title { font-family:var(--font-display); font-size:1.5rem; font-weight:800; line-height:1.3; margin-bottom:0.75rem; }
+    .featured-excerpt { color:var(--text-secondary); font-size:0.9rem; line-height:1.7; margin-bottom:1.25rem; }
+    .post-meta { display:flex; align-items:center; gap:1.5rem; font-size:0.78rem; color:var(--text-muted); }
+    .author-dot { width:24px; height:24px; border-radius:50%; background:var(--grad-accent); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; }
+
+    /* BLOG GRID */
+    .blog-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1.25rem; }
+    @media(max-width:700px){ .blog-grid{grid-template-columns:1fr} }
+
+    .blog-card {
+      background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg);
+      padding:1.5rem; cursor:pointer; transition:var(--t-mid);
+    }
+    .blog-card:hover { border-color:var(--border-mid); transform:translateY(-2px); box-shadow:0 15px 40px rgba(0,0,30,0.4); }
+    .blog-card-title { font-family:var(--font-display); font-size:1rem; font-weight:700; line-height:1.4; margin-bottom:0.5rem; }
+    .blog-card-excerpt { font-size:0.82rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1rem; }
+    .blog-card-meta { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); }
+    .read-time { color:var(--blue-200); }
+
+    /* TAGS */
+    .tag-filter { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .tag-pill { padding:0.3rem 0.85rem; border-radius:20px; border:1px solid var(--border-soft); background:transparent; font-size:0.78rem; font-weight:600; color:var(--text-muted); cursor:pointer; transition:var(--t-fast); font-family:var(--font-body); }
+    .tag-pill:hover,.tag-pill.active { background:rgba(93,93,245,0.12); border-color:rgba(93,93,245,0.3); color:var(--blue-200); }
+
+    /* SIDEBAR */
+    .blog-sidebar { display:flex; flex-direction:column; gap:1.5rem; }
+
+    /* LIVE NEWS */
+    .news-feed-card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:1.25rem; }
+    .news-feed-card h3 { font-family:var(--font-display); font-size:0.95rem; font-weight:700; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+    .live-badge { width:7px; height:7px; background:var(--accent-green); border-radius:50%; box-shadow:0 0 8px var(--accent-green); animation:blink 1.5s infinite; }
+    .news-item { padding:0.75rem 0; border-bottom:1px solid var(--border-subtle); }
+    .news-item:last-child { border-bottom:none; }
+    .news-title-sm { font-size:0.82rem; font-weight:600; line-height:1.4; margin-bottom:0.25rem; cursor:pointer; }
+    .news-title-sm:hover { color:var(--blue-200); }
+    .news-meta-sm { font-size:0.72rem; color:var(--text-muted); display:flex; gap:0.75rem; }
+
+    /* TRENDING */
+    .trending-item { display:flex; gap:0.75rem; align-items:flex-start; padding:0.6rem 0; border-bottom:1px solid var(--border-subtle); }
+    .trending-item:last-child { border-bottom:none; }
+    .trending-num { font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:var(--text-dim); min-width:24px; }
+    .trending-title { font-size:0.82rem; font-weight:600; line-height:1.4; cursor:pointer; }
+    .trending-title:hover { color:var(--blue-200); }
+    .trending-reads { font-size:0.72rem; color:var(--text-muted); }
+
+    /* SEARCH BAR */
+    .search-bar { position:relative; margin-bottom:1.5rem; }
+    .search-bar input { padding-left:2.5rem; }
+    .search-icon { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:1rem; pointer-events:none; }
+
+    /* MODAL */
+    .article-modal { max-width:720px; width:95%; max-height:85vh; overflow-y:auto; }
+    .article-modal h2 { font-family:var(--font-display); font-size:1.6rem; font-weight:800; margin-bottom:0.75rem; line-height:1.3; }
+    .article-body { font-size:0.9rem; color:var(--text-secondary); line-height:1.8; }
+    .article-body p { margin-bottom:1rem; }
+    .article-body h3 { font-family:var(--font-display); font-weight:700; color:var(--text-primary); margin:1.5rem 0 0.5rem; }
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html" class="active">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="section-label">📰 Research & Insights</div>
+    <h1>Market Research & <span style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Live News</span></h1>
+    <p>Institutional-grade research reports, market commentary, and real-time financial news.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="form-input" id="searchInput" placeholder="Search articles, stocks, sectors..." oninput="searchPosts(this.value)">
+    </div>
+
+    <div class="tag-filter" id="tagFilter"></div>
+
+    <div class="blog-layout">
+      <!-- LEFT -->
+      <div>
+        <div class="featured-post" onclick="openArticle(0)">
+          <div class="featured-banner"><span class="chart-preview">📊</span></div>
+          <div class="featured-content">
+            <span class="post-tag">🔬 Deep Research</span>
+            <h2 class="featured-title">NIFTY 50 Q4 Outlook: Technical Confluence at 25,000 — A Critical Juncture for Bulls</h2>
+            <p class="featured-excerpt">As NIFTY50 approaches the psychologically significant 25,000 level, we analyse the confluence of technical indicators, FII/DII flows, macro catalysts and historical seasonality patterns to determine whether this rally has legs or faces a reversal.</p>
+            <div class="post-meta">
+              <div style="display:flex;align-items:center;gap:0.5rem">
+                <div class="author-dot">AS</div>
+                <span>Aryan Sharma</span>
+              </div>
+              <span>Dec 15, 2025</span>
+              <span class="read-time">⏱ 12 min read</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tag-filter" style="margin-bottom:1.5rem">
+          <span style="font-size:0.8rem;color:var(--text-muted);align-self:center">Sort by:</span>
+          <button class="tag-pill active" onclick="sortPosts('latest',this)">Latest</button>
+          <button class="tag-pill" onclick="sortPosts('popular',this)">Most Read</button>
+          <button class="tag-pill" onclick="sortPosts('research',this)">Research</button>
+        </div>
+
+        <div class="blog-grid" id="blogGrid"></div>
+
+        <div style="text-align:center;margin-top:2rem">
+          <button class="btn btn-ghost btn-lg" onclick="loadMore()">Load More Articles</button>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="blog-sidebar">
+        <!-- Live News -->
+        <div class="news-feed-card">
+          <h3><span class="live-badge"></span> Live Market News</h3>
+          <div id="liveNewsFeed"></div>
+        </div>
+
+        <!-- Trending -->
+        <div class="news-feed-card">
+          <h3>🔥 Trending This Week</h3>
+          <div id="trendingList"></div>
+        </div>
+
+        <!-- Market Summary -->
+        <div class="news-feed-card">
+          <h3>📊 Quick Market Snapshot</h3>
+          <div id="marketSnap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLE MODAL -->
+<div class="modal-overlay" id="articleModal">
+  <div class="modal-box article-modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem">
+      <span class="post-tag" id="modalTag">Tag</span>
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer;line-height:1">×</button>
+    </div>
+    <h2 id="modalTitle">Title</h2>
+    <div class="post-meta mb-3" id="modalMeta"></div>
+    <div class="article-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  const TAGS = ['All','Macro','Equities','IT Sector','Banking','FMCG','Auto','Derivatives','Commodities','Forex','IPO'];
+  const ARTICLES = [
+    {
+      tag:'Deep Research', title:'NIFTY 50 Q4 Outlook: Technical Confluence at 25,000',
+      excerpt:'NIFTY50 approaches 25,000 — analysing technical indicators, FII/DII flows and seasonality patterns.',
+      author:'Aryan Sharma', date:'Dec 15, 2025', time:'12 min', views:8420, cat:'Macro',
+      body:`<p>As India's benchmark NIFTY50 index approaches the psychologically critical 25,000 mark, market participants are watching closely for signs of either a decisive breakout or a potential reversal.</p>
+      <h3>Technical Picture</h3><p>The weekly chart shows price consolidating in a narrow band between 24,500 and 25,200. The RSI stands at 63 — not yet overbought but building momentum. MACD remains in positive territory with a recent bullish crossover on the daily timeframe.</p>
+      <h3>FII/DII Dynamics</h3><p>Foreign Institutional Investors have been net buyers to the tune of ₹12,400 Cr in the last 10 trading sessions, providing a strong tailwind. Domestic Institutional Investors, however, have been using the rally to book profits.</p>
+      <h3>Conclusion</h3><p>We maintain a cautiously bullish stance. A weekly close above 25,000 with sustained FII buying would confirm the next leg of the rally, with targets at 25,800 and 26,500.</p>`
+    },
+    {tag:'Earnings', title:'TCS Q3 Results: Revenue Beat Masks Margin Pressure',excerpt:'TCS posts 12.4% YoY revenue growth but operating margins compress 80bps — what it means for the sector.',author:'Priya Mehta',date:'Dec 14, 2025',time:'8 min',views:6210,cat:'IT Sector',body:'<p>TCS delivered a revenue beat in Q3FY26 but the market reaction was muted as margin compression raised concerns about the sustainability of profitability.</p><h3>Key Numbers</h3><p>Revenue grew 12.4% YoY to ₹61,237 Cr, beating the Bloomberg consensus estimate of ₹60,100 Cr. However, EBIT margin came in at 24.2%, down 80bps sequentially, due to wage hikes and higher subcontracting costs.</p><h3>Deal Wins</h3><p>Total contract value of new deals stood at $9.2 billion for the quarter — the second consecutive quarter above $9Bn, signalling strong demand visibility.</p>'},
+    {tag:'Macro', title:'RBI Policy: Rate Hold Expected — Watch the Stance',excerpt:'With inflation easing and growth steady, RBI is likely to hold rates. The key variable is a change in stance.',author:'Rohit Jain',date:'Dec 13, 2025',time:'6 min',views:5890,cat:'Macro',body:'<p>The upcoming RBI Monetary Policy Committee meeting is expected to keep the repo rate unchanged at 6.50%. However, analysts are watching closely for any change in the policy stance from "withdrawal of accommodation" to "neutral."</p><h3>Inflation Trajectory</h3><p>CPI inflation moderated to 4.87% in November, comfortably within the RBI tolerance band. Food inflation, which had been a concern earlier in the year, is showing signs of easing.</p>'},
+    {tag:'Sector', title:'IT Sector Rally: Can it Sustain? 5 Stocks to Watch',excerpt:'The Nifty IT index is up 18% in 2 months. We assess the valuations and flag the best risk-reward plays.',author:'Sneha Gupta',date:'Dec 12, 2025',time:'10 min',views:7340,cat:'IT Sector',body:'<p>The information technology sector has staged a remarkable comeback in the last two months, with the Nifty IT index gaining nearly 18% since mid-October. The rally has been fueled by a combination of deal win momentum, a weaker rupee, and hopes of rate cuts in the US.</p><h3>Valuation Check</h3><p>The sector now trades at 26x FY27 consensus EPS — above its 5-year average of 23x. While the premium is not extreme, it leaves little room for disappointment.</p>'},
+    {tag:'Derivatives', title:'Options Expiry Week Strategy: Key Levels and Trades',excerpt:'Weekly F&O expiry approaching — OI analysis reveals critical support/resistance and high-probability setups.',author:'Vikram Shah',date:'Dec 11, 2025',time:'7 min',views:4560,cat:'Derivatives',body:'<p>With weekly expiry approaching, options data is providing valuable clues about where institutional players are positioning. Maximum pain analysis and OI concentration suggest a range-bound market for this expiry.</p>'},
+    {tag:'IPO', title:'IPO Watch: 3 Upcoming Listings Analysed — Subscribe or Skip?',excerpt:'Three major IPOs hit the market next week. Our DCF-based valuation says one is a clear BUY, one is a PASS.',author:'Ananya Roy',date:'Dec 10, 2025',time:'9 min',views:9120,cat:'IPO',body:'<p>The primary market remains robust with three significant IPOs scheduled to open next week. We provide a valuation-based assessment of each.</p>'},
+  ];
+
+  let activeTag = 'All', sortMode = 'latest';
+  let displayedCount = 4;
+
+  // Tags
+  document.getElementById('tagFilter').innerHTML = TAGS.map(t =>
+    `<button class="tag-pill${t==='All'?' active':''}" onclick="filterTag('${t}',this)">${t}</button>`
+  ).join('');
+
+  function filterTag(tag, btn) {
+    activeTag = tag;
+    document.querySelectorAll('.tag-pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid();
+  }
+
+  function sortPosts(mode, btn) {
+    sortMode = mode;
+    document.querySelectorAll('.tag-pill').forEach(b=>{if(b.closest('.blog-layout'))b.classList.remove('active');});
+    btn.classList.add('active');
+    renderGrid();
+  }
+
+  function searchPosts(q) {
+    const filtered = ARTICLES.filter(a =>
+      a.title.toLowerCase().includes(q.toLowerCase()) ||
+      a.excerpt.toLowerCase().includes(q.toLowerCase()) ||
+      a.cat.toLowerCase().includes(q.toLowerCase())
+    );
+    renderGrid(filtered);
+  }
+
+  function renderGrid(data) {
+    let posts = data || ARTICLES;
+    if (activeTag !== 'All') posts = posts.filter(a => a.cat === activeTag || a.tag === activeTag);
+    if (sortMode === 'popular') posts = [...posts].sort((a,b)=>b.views-a.views);
+
+    document.getElementById('blogGrid').innerHTML = posts.slice(0, displayedCount).map((a,i) => `
+      <div class="blog-card animate-on-scroll" onclick="openArticle(${ARTICLES.indexOf(a)})">
+        <span class="post-tag" style="margin-bottom:0.75rem">${a.tag}</span>
+        <h3 class="blog-card-title">${a.title}</h3>
+        <p class="blog-card-excerpt">${a.excerpt}</p>
+        <div class="blog-card-meta">
+          <span>${a.author} · ${a.date}</span>
+          <span class="read-time">⏱ ${a.time}</span>
+        </div>
+      </div>`).join('');
+  }
+
+  function loadMore() {
+    displayedCount += 2;
+    renderGrid();
+    showToast('More articles loaded', 'info');
+  }
+
+  function openArticle(idx) {
+    const a = ARTICLES[idx];
+    document.getElementById('modalTag').textContent = a.tag;
+    document.getElementById('modalTitle').textContent = a.title;
+    document.getElementById('modalMeta').innerHTML = `<span>${a.author}</span><span>${a.date}</span><span class="read-time">${a.time}</span>`;
+    document.getElementById('modalBody').innerHTML = a.body || '<p>Full article content here.</p>';
+    document.getElementById('articleModal').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('articleModal').classList.remove('open'); }
+  document.getElementById('articleModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+  renderGrid();
+
+  // Live news
+  const LIVE_NEWS = [
+    {title:'Sensex climbs 600pts; RIL, TCS lead', time:'2m ago', tag:'Market'},
+    {title:'RBI keeps repo rate at 6.5%', time:'45m ago', tag:'Macro'},
+    {title:'SEBI tightens F&O margin norms', time:'2h ago', tag:'Regulation'},
+    {title:'FII net buyers ₹4,200Cr today', time:'3h ago', tag:'Flows'},
+    {title:'Adani Ports awarded port contract', time:'4h ago', tag:'Corporate'},
+  ];
+  document.getElementById('liveNewsFeed').innerHTML = LIVE_NEWS.map(n=>
+    `<div class="news-item">
+      <div class="news-title-sm">${n.title}</div>
+      <div class="news-meta-sm"><span style="color:var(--blue-200)">${n.tag}</span><span>${n.time}</span></div>
+    </div>`).join('');
+
+  // Trending
+  const TRENDING = [
+    {title:'How to use Monte Carlo for portfolio risk',reads:'12.4K reads'},
+    {title:'DCF Valuation: Step-by-step guide',reads:'9.8K reads'},
+    {title:'Top 10 NSE stocks for 2025',reads:'8.2K reads'},
+    {title:'Derivatives basics: Options & Futures',reads:'7.1K reads'},
+    {title:'India VIX: What traders need to know',reads:'5.9K reads'},
+  ];
+  document.getElementById('trendingList').innerHTML = TRENDING.map((t,i)=>
+    `<div class="trending-item">
+      <div class="trending-num">${String(i+1).padStart(2,'0')}</div>
+      <div><div class="trending-title">${t.title}</div><div class="trending-reads">${t.reads}</div></div>
+    </div>`).join('');
+
+  // Market snap
+  const SNAP = [
+    {n:'NIFTY 50',v:'24,856',c:'+0.84%',up:true},
+    {n:'SENSEX',v:'81,543',c:'+0.76%',up:true},
+    {n:'India VIX',v:'13.42',c:'-6.1%',up:false},
+    {n:'USD/INR',v:'83.42',c:'-0.12%',up:false},
+  ];
+  document.getElementById('marketSnap').innerHTML = SNAP.map(s=>
+    `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border-subtle);font-size:0.82rem">
+      <span style="color:var(--text-secondary)">${s.n}</span>
+      <span><span style="font-family:var(--font-mono)">${s.v}</span> <span class="${s.up?'text-green':'text-red'}">${s.c}</span></span>
+    </div>`).join('');
+
+  // Live news refresh simulation
+  setInterval(() => {
+    const item = document.querySelector('#liveNewsFeed .news-item');
+    if (item) { item.style.background='rgba(0,212,255,0.05)'; setTimeout(()=>item.style.background='',2000); }
+  }, 8000);
+
+  window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY>50));
+</script>
+</body>
+</html>

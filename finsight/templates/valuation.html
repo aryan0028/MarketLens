@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valuation — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .range-input{width:100%;appearance:none;height:4px;background:var(--border-soft);border-radius:2px;outline:none;cursor:pointer;}
+    .range-input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blue-300);cursor:pointer;}
+    .val-metric{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1rem;text-align:center;}
+    .vm-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.35rem;}
+    .vm-value{font-family:var(--font-display);font-size:1.3rem;font-weight:800;}
+    .vm-sub{font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;}
+    .sens-cell{font-family:var(--font-mono);font-size:0.78rem;text-align:center;padding:0.5rem;}
+    .sens-green{background:rgba(0,230,118,0.1);color:var(--accent-green);}
+    .sens-red{background:rgba(255,71,87,0.1);color:var(--accent-red);}
+    .sens-gold{background:rgba(245,200,66,0.1);color:var(--accent-gold);}
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="terminal.html" class="sidebar-link"><span class="icon">⚡</span> Terminal</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Research</div>
+    <a href="valuation.html" class="sidebar-link active"><span class="icon">🧮</span> Valuation</a>
+    <a href="montecarlo.html" class="sidebar-link"><span class="icon">🎲</span> Monte Carlo</a>
+    <a href="projection.html" class="sidebar-link"><span class="icon">🔮</span> Projections</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Assets</div>
+    <a href="derivatives.html" class="sidebar-link"><span class="icon">📉</span> Derivatives</a>
+    <a href="currency.html" class="sidebar-link"><span class="icon">💱</span> Currency</a>
+    <a href="commodities.html" class="sidebar-link"><span class="icon">🥇</span> Commodities</a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="section-label mb-2">🧮 Research</div>
+  <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;margin-bottom:0.25rem">DCF Valuation Engine</h1>
+  <p style="color:var(--text-secondary);margin-bottom:2rem">Discounted Cash Flow Analysis · Comparable Company Analysis · Sensitivity Tables</p>
+
+  <div id="lockedView" style="display:none;text-align:center;padding:4rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-xl)">
+    <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.5rem">Pro Feature</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">DCF Valuation requires Pro or Max plan</p>
+    <a href="pricing.html" class="btn btn-primary btn-lg">Upgrade to Pro →</a>
+  </div>
+
+  <div id="mainContent">
+    <!-- INPUTS -->
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">⚙️ DCF Parameters</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Company / Symbol</label>
+            <select class="form-input" id="valSym" onchange="loadPreset()">
+              <option>RELIANCE</option><option>TCS</option><option>INFY</option>
+              <option>HDFCBANK</option><option>WIPRO</option><option>SBIN</option><option>Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Price (₹)</label>
+            <input type="number" class="form-input" id="valCMP" value="2541">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="flex-between mb-1">
+            <label class="form-label" style="margin:0">FCF Growth Rate Y1-Y5 (%)</label>
+            <span id="growthDisp" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">15%</span>
+          </div>
+          <input type="range" class="range-input" id="valGrowth" min="0" max="40" value="15" oninput="document.getElementById('growthDisp').textContent=this.value+'%';runDCF()">
+        </div>
+        <div class="form-group">
+          <div class="flex-between mb-1">
+            <label class="form-label" style="margin:0">Terminal Growth Rate (%)</label>
+            <span id="termGrowthDisp" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">4%</span>
+          </div>
+          <input type="range" class="range-input" id="valTermGrowth" min="1" max="8" value="4" step="0.5" oninput="document.getElementById('termGrowthDisp').textContent=this.value+'%';runDCF()">
+        </div>
+        <div class="form-group">
+          <div class="flex-between mb-1">
+            <label class="form-label" style="margin:0">WACC (%)</label>
+            <span id="waccDisp" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">10%</span>
+          </div>
+          <input type="range" class="range-input" id="valWACC" min="6" max="20" value="10" step="0.5" oninput="document.getElementById('waccDisp').textContent=this.value+'%';runDCF()">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">FCF (TTM) ₹ Cr</label>
+            <input type="number" class="form-input" id="valFCF" value="42000" oninput="runDCF()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Shares Outstanding (Cr)</label>
+            <input type="number" class="form-input" id="valShares" value="1353" oninput="runDCF()">
+          </div>
+        </div>
+        <button class="btn btn-primary w-full flex-center" style="justify-content:center" onclick="runDCF()">🧮 Run DCF Analysis</button>
+      </div>
+
+      <!-- RESULTS -->
+      <div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem" id="resultCards"></div>
+        <div class="card" style="padding:1.25rem">
+          <h4 style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:1rem">Verdict</h4>
+          <div id="verdictBox"></div>
+        </div>
+        <div class="card" style="margin-top:1rem">
+          <div class="section-header"><h3 style="font-size:0.95rem">📊 DCF Cash Flow Waterfall</h3></div>
+          <div style="height:200px"><canvas id="waterfallChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SENSITIVITY TABLE -->
+    <div class="card mb-4">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:0.5rem">📋 Sensitivity Analysis — Intrinsic Value vs WACC & Growth</h3>
+      <p style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:1.25rem">Each cell shows estimated intrinsic value per share (₹)</p>
+      <div style="overflow-x:auto"><table class="data-table" id="sensTable"></table></div>
+    </div>
+
+    <!-- COMPS TABLE -->
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">🔍 Comparable Company Analysis</h3>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Company</th><th>P/E</th><th>P/B</th><th>EV/EBITDA</th><th>ROE</th><th>Revenue Gr</th><th>Rating</th></tr></thead>
+          <tbody id="compsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    if (!Auth.canAccess('valuation')) {
+      document.getElementById('mainContent').style.display='none';
+      document.getElementById('lockedView').style.display='block';
+      return;
+    }
+    runDCF(); buildComps();
+  });
+
+  const PRESETS = {
+    RELIANCE:{cmp:2541,fcf:42000,shares:1353,growth:15,wacc:10,tg:4},
+    TCS:{cmp:3812,fcf:28000,shares:365,growth:12,wacc:9,tg:3.5},
+    INFY:{cmp:1456,fcf:18000,shares:413,growth:10,wacc:9.5,tg:3},
+    HDFCBANK:{cmp:1678,fcf:35000,shares:756,growth:14,wacc:11,tg:4},
+    WIPRO:{cmp:478,fcf:9000,shares:521,growth:8,wacc:9,tg:3},
+    SBIN:{cmp:812,fcf:45000,shares:892,growth:12,wacc:12,tg:4},
+  };
+
+  function loadPreset() {
+    const sym = document.getElementById('valSym').value;
+    const p = PRESETS[sym];
+    if (!p) return;
+    document.getElementById('valCMP').value = p.cmp;
+    document.getElementById('valFCF').value = p.fcf;
+    document.getElementById('valShares').value = p.shares;
+    document.getElementById('valGrowth').value = p.growth;
+    document.getElementById('growthDisp').textContent = p.growth+'%';
+    document.getElementById('valTermGrowth').value = p.tg;
+    document.getElementById('termGrowthDisp').textContent = p.tg+'%';
+    document.getElementById('valWACC').value = p.wacc;
+    document.getElementById('waccDisp').textContent = p.wacc+'%';
+    runDCF();
+  }
+
+  function dcfCalc(fcf, growth, termGrowth, wacc, shares) {
+    const g1=growth/100, gT=termGrowth/100, w=wacc/100;
+    let totalPV = 0;
+    let curFCF = fcf;
+    const fcfs = [];
+    for (let y=1; y<=5; y++) {
+      curFCF *= (1+g1);
+      const pv = curFCF / Math.pow(1+w, y);
+      totalPV += pv;
+      fcfs.push({y, fcf:curFCF, pv});
+    }
+    const termValue = (curFCF*(1+gT)) / (w-gT);
+    const pvTerm = termValue / Math.pow(1+w, 5);
+    totalPV += pvTerm;
+    const perShare = (totalPV / shares) * 100;
+    return {totalPV, pvTerm, perShare, fcfs, termValue};
+  }
+
+  let wfChart = null;
+  function runDCF() {
+    const cmp    = parseFloat(document.getElementById('valCMP').value)||2541;
+    const fcf    = parseFloat(document.getElementById('valFCF').value)||42000;
+    const shares = parseFloat(document.getElementById('valShares').value)||1353;
+    const growth = parseFloat(document.getElementById('valGrowth').value)||15;
+    const tg     = parseFloat(document.getElementById('valTermGrowth').value)||4;
+    const wacc   = parseFloat(document.getElementById('valWACC').value)||10;
+
+    const res = dcfCalc(fcf, growth, tg, wacc, shares);
+    const iv = res.perShare;
+    const upside = ((iv-cmp)/cmp*100).toFixed(1);
+    const isUnder = iv > cmp;
+    const mos = ((iv-cmp)/iv*100).toFixed(1);
+
+    // Result cards
+    document.getElementById('resultCards').innerHTML = [
+      {label:'Intrinsic Value',value:'₹'+iv.toFixed(0),sub:'DCF per share',color:'var(--blue-200)'},
+      {label:'Upside/Downside',value:(upside>0?'+':'')+upside+'%',sub:'vs CMP',color:isUnder?'var(--accent-green)':'var(--accent-red)'},
+      {label:'Margin of Safety',value:mos+'%',sub:'Safety cushion',color:'var(--accent-gold)'},
+    ].map(c=>`
+      <div class="val-metric">
+        <div class="vm-label">${c.label}</div>
+        <div class="vm-value" style="color:${c.color}">${c.value}</div>
+        <div class="vm-sub">${c.sub}</div>
+      </div>`).join('');
+
+    // Verdict
+    const verdict = isUnder ? 
+      {label:'UNDERVALUED',color:'var(--accent-green)',icon:'✅',advice:'Strong buy candidate. Trading below intrinsic value with positive margin of safety.'} :
+      {label:'OVERVALUED', color:'var(--accent-red)', icon:'⚠️',advice:'Trading above intrinsic value. Consider waiting for a better entry point.'};
+    document.getElementById('verdictBox').innerHTML = `
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem">
+        <span style="font-size:2rem">${verdict.icon}</span>
+        <span style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:${verdict.color}">${verdict.label}</span>
+      </div>
+      <p style="font-size:0.875rem;color:var(--text-secondary)">${verdict.advice}</p>
+      <div style="margin-top:0.75rem;display:flex;gap:2rem;font-size:0.8rem">
+        <span>CMP: <strong>₹${cmp}</strong></span>
+        <span style="color:${verdict.color}">IV: <strong>₹${iv.toFixed(0)}</strong></span>
+        <span>Gap: <strong style="color:${verdict.color}">${(upside>0?'+':'')+upside}%</strong></span>
+      </div>`;
+
+    // Waterfall chart
+    const ctx = document.getElementById('waterfallChart').getContext('2d');
+    if (wfChart) wfChart.destroy();
+    const labels = res.fcfs.map(f=>`Y${f.y} FCF`).concat(['Terminal Value','Intrinsic Value']);
+    const vals = res.fcfs.map(f=>f.pv/shares*100).concat([res.pvTerm/shares*100, iv]);
+    const colors = [...new Array(5).fill('rgba(93,93,245,0.7)'), 'rgba(245,200,66,0.7)', `rgba(${isUnder?'0,230,118':'255,71,87'},0.8)`];
+    wfChart = new Chart(ctx, {
+      type:'bar',
+      data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`₹${i.raw.toFixed(0)}/share`}}},scales:{x:{grid:{display:false},ticks:{color:'#5a5a8a',font:{size:9}}},y:{grid:{color:'rgba(100,100,255,0.06)'},ticks:{color:'#5a5a8a',font:{size:10}}}}}
+    });
+
+    buildSensitivity(fcf, shares, cmp);
+  }
+
+  function buildSensitivity(fcf, shares, cmp) {
+    const waccs = [8, 9, 10, 11, 12, 13];
+    const growths = [8, 10, 12, 15, 18, 20];
+    let html = '<thead><tr><th>WACC \\ Growth</th>';
+    growths.forEach(g => html += `<th>${g}%</th>`);
+    html += '</tr></thead><tbody>';
+    waccs.forEach(w => {
+      html += `<tr><td style="font-weight:700;color:var(--text-secondary)">${w}%</td>`;
+      growths.forEach(g => {
+        const iv = dcfCalc(fcf,g,4,w,shares).perShare;
+        const isUp = iv > cmp;
+        const cls = iv > cmp*1.2 ? 'sens-green' : iv < cmp*0.9 ? 'sens-red' : 'sens-gold';
+        html += `<td class="sens-cell ${cls}">₹${iv.toFixed(0)}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    document.getElementById('sensTable').innerHTML = html;
+  }
+
+  function buildComps() {
+    const comps = [
+      {name:'RELIANCE',pe:'28.4',pb:'2.1',ev:'18.2',roe:'8.7%',revgr:'+12.3%',rating:'ACCUMULATE'},
+      {name:'TCS',pe:'31.2',pb:'14.8',ev:'22.1',roe:'47.2%',revgr:'+12.4%',rating:'HOLD'},
+      {name:'INFY',pe:'24.6',pb:'8.4',ev:'17.8',roe:'33.1%',revgr:'+9.2%',rating:'HOLD'},
+      {name:'HDFCBANK',pe:'19.8',pb:'3.2',ev:'N/A',roe:'16.4%',revgr:'+15.1%',rating:'BUY'},
+      {name:'WIPRO',pe:'22.3',pb:'4.6',ev:'16.4',roe:'20.8%',revgr:'+6.1%',rating:'ACCUMULATE'},
+    ];
+    const SIGNAL_COLORS={BUY:'var(--accent-green)',ACCUMULATE:'var(--accent-cyan)',HOLD:'var(--accent-gold)',SELL:'var(--accent-red)'};
+    document.getElementById('compsBody').innerHTML = comps.map(c=>`
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.pe}x</td><td>${c.pb}x</td><td>${c.ev}x</td>
+        <td style="color:var(--accent-cyan)">${c.roe}</td>
+        <td style="color:var(--accent-green)">${c.revgr}</td>
+        <td><span style="color:${SIGNAL_COLORS[c.rating]};font-weight:700;font-size:0.8rem">${c.rating}</span></td>
+      </tr>`).join('');
+  }
+
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50));
+</script>
+</body>
+</html>

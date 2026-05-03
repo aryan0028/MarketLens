@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commodities — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .comm-card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.5rem; cursor:pointer; transition:var(--t-mid); }
+    .comm-card:hover { border-color:var(--border-mid); transform:translateY(-3px); }
+    .comm-card.active { border-color:var(--accent-gold); box-shadow:0 0 20px rgba(245,200,66,0.15); }
+    .comm-icon { font-size:2rem; margin-bottom:0.75rem; }
+    .comm-name { font-weight:700; font-size:0.875rem; margin-bottom:0.25rem; }
+    .comm-price { font-family:var(--font-mono); font-size:1.4rem; font-weight:700; margin-bottom:0.2rem; }
+    .comm-chg   { font-family:var(--font-mono); font-size:0.8rem; }
+    .comm-unit  { font-size:0.72rem; color:var(--text-muted); }
+    .comm-vol   { font-size:0.72rem; color:var(--text-muted); margin-top:0.25rem; }
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="markets.html" class="sidebar-link"><span class="icon">📊</span> Markets</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Assets</div>
+    <a href="derivatives.html" class="sidebar-link"><span class="icon">📉</span> Derivatives</a>
+    <a href="currency.html" class="sidebar-link"><span class="icon">💱</span> Currency</a>
+    <a href="commodities.html" class="sidebar-link active"><span class="icon">🥇</span> Commodities</a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="section-label mb-2">🥇 Commodities</div>
+  <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;margin-bottom:0.25rem">Commodities Markets</h1>
+  <p style="color:var(--text-secondary);margin-bottom:2rem">Gold, Silver, Crude Oil, Natural Gas, Agricultural & More</p>
+
+  <div id="lockedView" style="display:none;text-align:center;padding:4rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);margin-bottom:2rem">
+    <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.5rem">Pro Feature</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">Commodities tracking requires Pro or Max plan</p>
+    <a href="pricing.html" class="btn btn-primary btn-lg">Upgrade to Pro →</a>
+  </div>
+
+  <div id="mainContent">
+    <!-- COMMODITY CARDS -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem" id="commGrid"></div>
+
+    <!-- CHART + ANALYSIS -->
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="section-header">
+          <h3 id="commChartTitle">🥇 Gold (MCX)</h3>
+          <div class="tabs" style="margin:0">
+            <button class="tab-btn active" onclick="loadCommChart('1D',this)">1D</button>
+            <button class="tab-btn" onclick="loadCommChart('1W',this)">1W</button>
+            <button class="tab-btn" onclick="loadCommChart('1M',this)">1M</button>
+            <button class="tab-btn" onclick="loadCommChart('1Y',this)">1Y</button>
+          </div>
+        </div>
+        <div style="height:280px"><canvas id="commChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">📊 Selected Commodity Details</h3>
+        <div id="commDetails"></div>
+        <div style="margin-top:1.5rem">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem">Market Sentiment</div>
+          <div id="sentimentBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORRELATION TABLE -->
+    <div class="card mb-4">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">🔗 Commodity Correlations (90-Day)</h3>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Commodity</th><th>Gold</th><th>Silver</th><th>Crude Oil</th><th>USD/INR</th><th>NIFTY 50</th><th>Inflation</th></tr></thead>
+          <tbody id="corrTable"></tbody>
+        </table>
+      </div>
+      <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem">Correlation: +1 = Perfect positive, -1 = Perfect negative, 0 = No correlation</p>
+    </div>
+
+    <!-- TRADE CALC -->
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">💰 Commodity Trade Calculator</h3>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Commodity</label>
+          <select class="form-input" id="ctCommodity" onchange="calcCommTrade()">
+            <option>Gold (10g lot)</option><option>Silver (1kg lot)</option><option>Crude Oil (100 bbl)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quantity (Lots)</label>
+          <input type="number" class="form-input" id="ctQty" value="1" min="1" oninput="calcCommTrade()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entry Price</label>
+          <input type="number" class="form-input" id="ctEntry" value="71240" oninput="calcCommTrade()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Price</label>
+          <input type="number" class="form-input" id="ctTarget" value="72000" oninput="calcCommTrade()">
+        </div>
+      </div>
+      <div id="ctResult" style="margin-top:1rem"></div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  const COMMODITIES = [
+    {icon:'🥇',name:'Gold (MCX)',price:'₹71,240',unit:'per 10g',chg:'+0.45%',up:true,vol:'₹8,420 Cr',base:71000,color:'var(--accent-gold)'},
+    {icon:'🥈',name:'Silver (MCX)',price:'₹86,450',unit:'per kg',chg:'+0.82%',up:true,vol:'₹2,140 Cr',base:86000,color:'#c0c0c0'},
+    {icon:'🛢️',name:'Crude Oil (MCX)',price:'₹6,524',unit:'per bbl',chg:'-1.05%',up:false,vol:'₹3,680 Cr',base:6600,color:'var(--accent-orange)'},
+    {icon:'🔥',name:'Nat Gas (MCX)',price:'₹245.60',unit:'per MMBtu',chg:'+2.34%',up:true,vol:'₹890 Cr',base:240,color:'var(--accent-cyan)'},
+    {icon:'🌾',name:'Wheat (NCDEX)',price:'₹2,180',unit:'per quintal',chg:'-0.34%',up:false,vol:'₹340 Cr',base:2200,color:'#f5c842'},
+    {icon:'🫘',name:'Soybean (NCDEX)',price:'₹4,520',unit:'per quintal',chg:'+0.67%',up:true,vol:'₹280 Cr',base:4480,color:'#90ee90'},
+    {icon:'☕',name:'Coffee (NCDEX)',price:'₹8,940',unit:'per 100kg',chg:'+1.23%',up:true,vol:'₹120 Cr',base:8800,color:'#8b4513'},
+    {icon:'🌿',name:'Cotton (NCDEX)',price:'₹62,400',unit:'per bale',chg:'-0.56%',up:false,vol:'₹210 Cr',base:63000,color:'#ffffff'},
+  ];
+
+  let activeComm = 0;
+
+  function buildCommGrid() {
+    document.getElementById('commGrid').innerHTML = COMMODITIES.map((c,i) => `
+      <div class="comm-card${i===0?' active':''}" onclick="selectComm(${i},this)">
+        <div class="comm-icon">${c.icon}</div>
+        <div class="comm-name">${c.name}</div>
+        <div class="comm-price" style="color:${c.color}">${c.price}</div>
+        <div class="comm-chg ${c.up?'text-green':'text-red'}">${c.up?'▲':'▼'} ${c.chg}</div>
+        <div class="comm-unit">${c.unit}</div>
+        <div class="comm-vol">Vol: ${c.vol}</div>
+      </div>`).join('');
+  }
+
+  function selectComm(i, el) {
+    activeComm = i;
+    document.querySelectorAll('.comm-card').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    const c = COMMODITIES[i];
+    document.getElementById('commChartTitle').textContent = `${c.icon} ${c.name}`;
+    buildCommChart('1D');
+    buildCommDetails(c);
+  }
+
+  let commChartInst = null;
+  function buildCommChart(period) {
+    const ctx = document.getElementById('commChart').getContext('2d');
+    const c = COMMODITIES[activeComm];
+    const days = {'1D':1,'1W':7,'1M':30,'1Y':365}[period]||1;
+    const data = ChartUtils.generatePriceData(days===1?48:days, c.base, c.up?0.008:0.01);
+    if (commChartInst) commChartInst.destroy();
+    const isUp = data[data.length-1].y >= data[0].y;
+    const col = isUp?'245,200,66':'255,71,87';
+    const grad = ChartUtils.gradient(ctx, col);
+    commChartInst = new Chart(ctx, {
+      type:'line',
+      data:{labels:data.map(d=>d.x),datasets:[{data:data.map(d=>d.y),borderColor:`rgb(${col})`,borderWidth:2,backgroundColor:grad,fill:true,tension:0.4,pointRadius:0}]},
+      options:{...ChartUtils.defaultOptions(),animation:{duration:400}}
+    });
+  }
+
+  function loadCommChart(p, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    buildCommChart(p);
+  }
+
+  function buildCommDetails(c) {
+    document.getElementById('commDetails').innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem"><span style="color:var(--text-muted)">Current Price</span><span style="font-family:var(--font-mono);font-weight:700;color:${c.color}">${c.price}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem"><span style="color:var(--text-muted)">Change Today</span><span class="${c.up?'text-green':'text-red'}">${c.up?'▲':'▼'} ${c.chg}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem"><span style="color:var(--text-muted)">Volume</span><span>${c.vol}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem"><span style="color:var(--text-muted)">Unit</span><span>${c.unit}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.5rem"><span style="color:var(--text-muted)">52W High</span><span style="color:var(--accent-green)">${Math.round(c.base*1.15).toLocaleString()}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem"><span style="color:var(--text-muted)">52W Low</span><span style="color:var(--accent-red)">${Math.round(c.base*0.82).toLocaleString()}</span></div>`;
+
+    const sentiments = [{label:'Bullish',pct:62,color:'var(--accent-green)'},{label:'Neutral',pct:22,color:'var(--accent-gold)'},{label:'Bearish',pct:16,color:'var(--accent-red)'}];
+    document.getElementById('sentimentBars').innerHTML = sentiments.map(s=>`
+      <div style="margin-bottom:0.6rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.3rem"><span style="color:${s.color}">${s.label}</span><span style="font-family:var(--font-mono)">${s.pct}%</span></div>
+        <div style="height:5px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:${s.pct}%;height:100%;background:${s.color};border-radius:3px;transition:width 0.6s ease"></div></div>
+      </div>`).join('');
+  }
+
+  // CORRELATION TABLE
+  const CORR_DATA = [
+    {name:'Gold',vals:[1.00,0.87,-0.23,-0.45,0.12,0.67]},
+    {name:'Silver',vals:[0.87,1.00,-0.18,-0.41,0.19,0.54]},
+    {name:'Crude Oil',vals:[-0.23,-0.18,1.00,0.34,-0.12,0.43]},
+    {name:'Natural Gas',vals:[-0.15,-0.12,0.62,1.00,-0.08,0.29]},
+    {name:'Wheat',vals:[0.31,0.28,-0.19,-0.11,0.05,0.72]},
+  ];
+
+  function corrColor(v) {
+    if (v>0.6) return 'var(--accent-green)';
+    if (v>0.2) return 'rgba(0,230,118,0.5)';
+    if (v<-0.6) return 'var(--accent-red)';
+    if (v<-0.2) return 'rgba(255,71,87,0.5)';
+    return 'var(--text-muted)';
+  }
+
+  document.getElementById('corrTable').innerHTML = CORR_DATA.map(r=>
+    `<tr><td><strong>${r.name}</strong></td>${r.vals.map(v=>`<td style="color:${corrColor(v)};font-family:var(--font-mono)">${v.toFixed(2)}</td>`).join('')}</tr>`
+  ).join('');
+
+  // TRADE CALC
+  function calcCommTrade() {
+    const qty   = parseFloat(document.getElementById('ctQty').value)||1;
+    const entry = parseFloat(document.getElementById('ctEntry').value)||71240;
+    const tgt   = parseFloat(document.getElementById('ctTarget').value)||72000;
+    const diff  = (tgt-entry)*qty;
+    const pct   = ((tgt-entry)/entry*100).toFixed(2);
+    document.getElementById('ctResult').innerHTML = `
+      <div style="display:inline-flex;align-items:center;gap:2rem;padding:1rem 1.5rem;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);border-radius:var(--radius-md)">
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted)">TARGET P&L</div><div style="font-family:var(--font-mono);font-size:1.2rem;color:${diff>0?'var(--accent-green)':'var(--accent-red)'}">₹${Math.abs(diff).toLocaleString()}</div></div>
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted)">RETURN %</div><div style="font-family:var(--font-mono);font-size:1.2rem;color:var(--accent-gold)">${pct}%</div></div>
+      </div>`;
+  }
+  calcCommTrade();
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    if (!Auth.canAccess('commodities')) {
+      document.getElementById('mainContent').style.display='none';
+      document.getElementById('lockedView').style.display='block';
+      return;
+    }
+    buildCommGrid(); buildCommChart('1D'); buildCommDetails(COMMODITIES[0]);
+  });
+
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50));
+</script>
+</body>
+</html>

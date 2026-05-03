@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    .hero {
+      padding: calc(var(--nav-h)+36px+4rem) 0 4rem;
+      background: var(--grad-hero);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(93, 93, 245, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(93, 93, 245, 0.06) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    .orb1 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(93, 93, 245, 0.15) 0%, transparent 70%);
+      top: -200px;
+      left: -100px;
+      border-radius: 50%;
+    }
+
+    .orb2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(140, 60, 240, 0.12) 0%, transparent 70%);
+      bottom: -100px;
+      right: -100px;
+      border-radius: 50%;
+    }
+
+    .team-card {
+      background: var(--grad-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      text-align: center;
+      transition: var(--t-mid);
+    }
+
+    .team-card:hover {
+      border-color: var(--border-mid);
+      transform: translateY(-4px);
+    }
+
+    .team-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--grad-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 0 auto 1rem;
+      box-shadow: var(--glow-sm);
+    }
+
+    .team-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .team-role {
+      font-size: 0.8rem;
+      color: var(--blue-200);
+      margin-bottom: 0.75rem;
+    }
+
+    .team-bio {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--blue-200);
+      padding-top: 0.25rem;
+    }
+
+    .tl-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .tl-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TICKER BAR -->
+  <div class="ticker-bar" style="margin-top:0">
+    <div class="ticker-wrap" id="tickerWrap"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">📈</div>
+      <div class="logo-text">Market<span>Lens</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="markets.html">Markets</a></li>
+      <li><a href="blog.html">Research</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <!-- Populated by main.js updateNavForAuth() -->
+      <a href="login.html" class="btn btn-ghost">Sign In</a>
+      <a href="signup.html" class="btn btn-primary">Get Started</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="orb1"></div>
+    <div class="orb2"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="display:inline-flex;margin-bottom:1.5rem">🎓 Academic Project</div>
+      <h1
+        style="font-family:var(--font-display);font-size:clamp(2.5rem,5vw,3.5rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:1rem">
+        Built by Students,<br><span
+          style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">For
+          the Future of Finance</span>
+      </h1>
+      <p style="color:var(--text-secondary);font-size:1.05rem;max-width:600px;margin:0 auto 2rem;line-height:1.7">
+        MarketLens is a university academic project demonstrating AI-powered equity research tools, financial modelling,
+        and modern web development practices.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="signup.html" class="btn btn-primary btn-lg">🚀 Try the Platform</a>
+        <a href="https://github.com" class="btn btn-ghost btn-lg" target="_blank">📦 View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <!-- MISSION -->
+      <div class="text-center mb-6">
+        <div class="section-label">🎯 Our Mission</div>
+        <h2 class="section-title">Democratizing <span class="highlight">Institutional Research</span></h2>
+        <p class="section-subtitle" style="margin:0 auto">We believe every investor — retail or institutional — deserves
+          access to the same quality of financial analysis. MarketLens bridges that gap with AI, automation and
+          intuitive design.</p>
+      </div>
+
+      <!-- STATS -->
+      <div class="grid-4 mb-6">
+        <div
+          style="text-align:center;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)">
+          <div
+            style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;background:var(--grad-cyan);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+            5K+</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Stocks
+            Covered</div>
+        </div>
+        <div
+          style="text-align:center;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)">
+          <div
+            style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+            12+</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Asset
+            Classes</div>
+        </div>
+        <div
+          style="text-align:center;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)">
+          <div
+            style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+            3</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">AI Models
+          </div>
+        </div>
+        <div
+          style="text-align:center;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)">
+          <div
+            style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;background:var(--grad-green);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+            100%</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Open
+            Source</div>
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div class="text-center mb-4">
+        <div class="section-label">👥 The Team</div>
+        <h2 class="section-title">Meet the <span class="highlight">Builders</span></h2>
+      </div>
+      <div class="grid-3 mb-6">
+        <div class="team-card">
+          <div class="team-avatar">AU</div>
+          <div class="team-name">Aryan Undhad</div>
+          <div class="team-role">Project Lead · Full Stack</div>
+          <p class="team-bio">B.Tech CSE Final Year. Passionate about fintech and quantitative finance. Built the
+            terminal engine and AI analysis pipeline.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar" style="background:linear-gradient(135deg,#1e0050,#7c2fe8)">KM</div>
+          <div class="team-name">Kripa Mohnani</div>
+          <div class="team-role">Quant Finance · Backend</div>
+          <p class="team-bio">MBA Finance. Designed the DCF valuation engine, Monte Carlo simulation logic and financial
+            modelling framework.</p>
+        </div>
+
+      </div>
+
+      <!-- TECH STACK -->
+      <div class="card mb-6">
+        <div class="text-center mb-4">
+          <div class="section-label">🛠️ Technology Stack</div>
+          <h2 class="section-title" style="font-size:1.8rem">What We <span class="highlight">Built With</span></h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center">
+          <div>
+            <div
+              style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">
+              Frontend</div>
+            <div>
+              <span class="tech-pill">HTML5</span><span class="tech-pill">CSS3</span><span class="tech-pill">JavaScript
+                ES6+</span>
+              <span class="tech-pill">Chart.js</span><span class="tech-pill">Google Fonts</span>
+            </div>
+          </div>
+          <div>
+            <div
+              style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">
+              Backend</div>
+            <div>
+              <span class="tech-pill">Python 3.11</span><span class="tech-pill">Flask</span><span
+                class="tech-pill">SQLite</span>
+              <span class="tech-pill">Flask-CORS</span>
+            </div>
+          </div>
+          <div>
+            <div
+              style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">
+              Finance / AI</div>
+            <div>
+              <span class="tech-pill">Black-Scholes</span><span class="tech-pill">GBM Monte Carlo</span>
+              <span class="tech-pill">DCF Model</span><span class="tech-pill">LSTM (simulated)</span>
+            </div>
+          </div>
+          <div>
+            <div
+              style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">
+              Payments</div>
+            <div>
+              <span class="tech-pill">Razorpay</span><span class="tech-pill">REST API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="text-center mb-4">
+        <div class="section-label">📅 Project Timeline</div>
+        <h2 class="section-title" style="font-size:1.8rem">Development <span class="highlight">Journey</span></h2>
+      </div>
+      <div class="card">
+        <div class="timeline-item">
+          <div class="tl-date">Sep 2025</div>
+          <div>
+            <div class="tl-title">Accathon — Concept Born</div>
+            <div class="tl-text">Built the initial Python analysis engine at university hackathon. Developed DCF, Monte
+              Carlo, and technical analysis modules.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">Oct 2025</div>
+          <div>
+            <div class="tl-title">Architecture & Design System</div>
+            <div class="tl-text">Designed the dark blue/purple fintech design language. Created the component library
+              and responsive grid system.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">Nov 2025</div>
+          <div>
+            <div class="tl-title">Terminal & Core Features</div>
+            <div class="tl-text">Built the AI terminal with command parsing, integrated Chart.js for financial charts,
+              and implemented auth with plan gating.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">Dec 2025</div>
+          <div>
+            <div class="tl-title">Full Platform Launch</div>
+            <div class="tl-text">Completed all 14 pages including derivatives, currency, commodities, blog, reviews, and
+              Razorpay payment integration.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div
+        style="margin-top:3rem;padding:1.5rem;background:rgba(245,200,66,0.05);border:1px solid rgba(245,200,66,0.15);border-radius:var(--radius-lg);text-align:center">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem">⚠️</div>
+        <div style="font-weight:700;margin-bottom:0.5rem;color:var(--accent-gold)">Academic Disclaimer</div>
+        <p style="font-size:0.875rem;color:var(--text-secondary);max-width:700px;margin:0 auto">MarketLens is a
+          university academic project built for demonstration and learning purposes. All market data is simulated. This
+          is NOT financial advice. Do not make real investment decisions based on this platform. Past performance does
+          not guarantee future results.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background:var(--bg-deep);border-top:1px solid var(--border-subtle);padding:2rem;text-align:center">
+    <p style="font-size:0.8rem;color:var(--text-muted)">© 2025 MarketLens — Academic Project · <a href="index.html"
+        style="color:var(--blue-200)">Home</a> · <a href="pricing.html" style="color:var(--blue-200)">Pricing</a> · <a
+        href="blog.html" style="color:var(--blue-200)">Research</a></p>
+  </footer>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/main.js"></script>
+  <script>window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));</script>
+</body>
+
+</html>

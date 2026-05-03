@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Terminal — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    body { background: var(--bg-void); }
+
+    .terminal-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr 320px;
+      height: calc(100vh - var(--header-h));
+      margin-top: var(--header-h);
+    }
+
+    /* LEFT PANEL */
+    .t-left {
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .t-section-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .t-stock-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.55rem 0.5rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--t-fast);
+    }
+    .t-stock-item:hover, .t-stock-item.active { background: var(--border-subtle); }
+    .t-stock-item .ts-sym { font-size: 0.8rem; font-weight: 700; }
+    .t-stock-item .ts-price { font-family: var(--font-mono); font-size: 0.78rem; }
+
+    .cmd-chip {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--blue-200);
+      cursor: pointer;
+      margin: 2px;
+      transition: var(--t-fast);
+    }
+    .cmd-chip:hover { background: rgba(93,93,245,0.15); border-color: rgba(93,93,245,0.3); }
+
+    /* CENTER TERMINAL */
+    .t-center {
+      display: flex;
+      flex-direction: column;
+      background: #030311;
+    }
+
+    .t-topbar {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.7rem 1rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .t-dots { display: flex; gap: 5px; }
+    .t-d { width: 10px; height: 10px; border-radius: 50%; }
+    .t-d.r { background: #ff5f57; }
+    .t-d.y { background: #febc2e; }
+    .t-d.g { background: #28c840; }
+
+    .t-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .t-output-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.8;
+    }
+
+    .t-line { animation: fadeIn 0.2s ease; }
+    .t-prompt-line { color: var(--accent-cyan); }
+    .t-cmd-text { color: var(--text-primary); }
+    .t-info { color: var(--text-secondary); padding-left: 1rem; }
+    .t-val { color: var(--accent-green); }
+    .t-key { color: var(--blue-200); }
+    .t-warn { color: var(--accent-gold); }
+    .t-err { color: var(--accent-red); }
+    .t-success { color: var(--accent-green); }
+    .t-header { color: var(--purple-200); font-weight: 600; }
+    .t-border { color: var(--text-dim); }
+    .t-cursor-blink { display: inline-block; width: 7px; height: 13px; background: var(--accent-cyan); animation: blink 1s infinite; vertical-align: middle; }
+
+    .t-input-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .t-prompt-sym { color: var(--accent-cyan); font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+
+    .t-input {
+      flex: 1;
+      background: transparent;
+      border: none; outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .t-run-btn {
+      background: rgba(93,93,245,0.15);
+      border: 1px solid rgba(93,93,245,0.3);
+      border-radius: var(--radius-sm);
+      color: var(--blue-200);
+      padding: 0.4rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: var(--t-fast);
+    }
+    .t-run-btn:hover { background: rgba(93,93,245,0.25); }
+
+    /* RIGHT PANEL */
+    .t-right {
+      background: var(--bg-deep);
+      border-left: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .info-card h4 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.8rem; }
+    .info-row .lbl { color: var(--text-muted); }
+    .info-row .val { font-family: var(--font-mono); color: var(--text-primary); }
+
+    .gauge-wrap { text-align: center; padding: 0.5rem; }
+    .gauge-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    canvas.mini-chart { height: 80px !important; }
+  </style>
+</head>
+<body>
+
+<!-- TICKER BAR -->
+<div class="ticker-bar">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<div class="terminal-layout">
+
+  <!-- LEFT: Commands & Watchlist -->
+  <div class="t-left">
+    <div class="t-section-title">Quick Commands</div>
+    <div id="cmdChips"></div>
+
+    <div class="t-section-title" style="margin-top:1.5rem">Watchlist</div>
+    <div id="tWatchlist"></div>
+
+    <div class="t-section-title" style="margin-top:1.5rem">History</div>
+    <div id="cmdHistory" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)"></div>
+  </div>
+
+  <!-- CENTER: Terminal Output -->
+  <div class="t-center">
+    <div class="t-topbar">
+      <div class="t-dots"><div class="t-d r"></div><div class="t-d y"></div><div class="t-d g"></div></div>
+      <div class="t-title">MarketLens Terminal v2.0 — AI Research Engine</div>
+      <div style="margin-left:auto;display:flex;gap:0.5rem">
+        <button onclick="clearTerminal()" class="t-run-btn">Clear</button>
+        <button onclick="document.getElementById('tInput').value='help';runCommand()" class="t-run-btn">Help</button>
+      </div>
+    </div>
+
+    <div class="t-output-area" id="termOutput"></div>
+
+    <div class="t-input-row">
+      <span class="t-prompt-sym">marketlens&gt;</span>
+      <input class="t-input" id="tInput" placeholder="Type a command... e.g. analyze RELIANCE or help" autocomplete="off" spellcheck="false">
+      <button class="t-run-btn" onclick="runCommand()">⏎ Run</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Stock Info Panel -->
+  <div class="t-right">
+    <div class="t-section-title">Current Stock</div>
+    <div class="info-card">
+      <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:0.25rem" id="rPanelSym">RELIANCE</div>
+      <div style="color:var(--text-muted);font-size:0.78rem;margin-bottom:0.75rem">Reliance Industries Ltd · NSE</div>
+      <div style="font-family:var(--font-mono);font-size:1.6rem;font-weight:700;color:var(--accent-green)" id="rPanelPrice">₹2,541.30</div>
+      <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--accent-green)" id="rPanelChg">▲ +31.20 (+1.24%)</div>
+    </div>
+
+    <div class="info-card">
+      <h4>Fundamentals</h4>
+      <div class="info-row"><span class="lbl">Market Cap</span><span class="val">₹19.82L Cr</span></div>
+      <div class="info-row"><span class="lbl">P/E Ratio</span><span class="val">28.4x</span></div>
+      <div class="info-row"><span class="lbl">P/B Ratio</span><span class="val">2.1x</span></div>
+      <div class="info-row"><span class="lbl">EPS (TTM)</span><span class="val">₹93.20</span></div>
+      <div class="info-row"><span class="lbl">Div Yield</span><span class="val">0.34%</span></div>
+      <div class="info-row"><span class="lbl">ROE</span><span class="val">8.7%</span></div>
+      <div class="info-row"><span class="lbl">Debt/Equity</span><span class="val">0.42</span></div>
+    </div>
+
+    <div class="info-card">
+      <h4>Technicals</h4>
+      <div class="info-row"><span class="lbl">RSI (14)</span><span class="val" style="color:var(--accent-gold)">62.4</span></div>
+      <div class="info-row"><span class="lbl">MACD</span><span class="val" style="color:var(--accent-green)">Bullish</span></div>
+      <div class="info-row"><span class="lbl">50 DMA</span><span class="val">₹2,412</span></div>
+      <div class="info-row"><span class="lbl">200 DMA</span><span class="val">₹2,290</span></div>
+      <div class="info-row"><span class="lbl">52W High</span><span class="val">₹2,618</span></div>
+      <div class="info-row"><span class="lbl">52W Low</span><span class="val">₹2,185</span></div>
+      <div class="info-row"><span class="lbl">Volume</span><span class="val">2.1Cr</span></div>
+    </div>
+
+    <div class="info-card">
+      <h4>AI Signal</h4>
+      <div style="text-align:center;padding:0.75rem 0">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--accent-green);font-family:var(--font-display)">ACCUMULATE</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem">Confidence: 78.4%</div>
+        <div style="margin-top:0.75rem;background:var(--border-subtle);border-radius:4px;height:6px;overflow:hidden">
+          <div style="width:78.4%;height:100%;background:var(--grad-accent)"></div>
+        </div>
+      </div>
+      <div class="info-row"><span class="lbl">Target (1Y)</span><span class="val" style="color:var(--accent-green)">₹2,847</span></div>
+      <div class="info-row"><span class="lbl">Stop Loss</span><span class="val" style="color:var(--accent-red)">₹2,350</span></div>
+    </div>
+
+    <div class="info-card">
+      <h4>Mini Chart (7D)</h4>
+      <div style="height:80px"><canvas id="miniChartCanvas"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    printWelcome();
+    buildLeftPanel();
+    buildMiniChart();
+
+    // Input handler
+    document.getElementById('tInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runCommand();
+      if (e.key === 'ArrowUp') recallHistory();
+    });
+
+    // Check URL params
+    const sym = new URLSearchParams(window.location.search).get('sym');
+    if (sym) {
+      document.getElementById('tInput').value = `analyze ${sym}`;
+      setTimeout(runCommand, 300);
+    }
+  });
+
+  let cmdHistoryArr = [];
+  let historyIdx = -1;
+
+  function printWelcome() {
+    const lines = [
+      {t:'header', text:'╔══════════════════════════════════════════════════════════╗'},
+      {t:'header', text:'║          MarketLens Terminal v2.0 — AI Research Engine   ║'},
+      {t:'header', text:'╚══════════════════════════════════════════════════════════╝'},
+      {t:'info',   text:''},
+      {t:'info',   text:'Welcome to MarketLens. Type "help" to see available commands.'},
+      {t:'val',    text:'Market Status: ● NSE OPEN | ● BSE OPEN'},
+      {t:'info',   text:'Today: ' + new Date().toDateString()},
+      {t:'info',   text:''},
+    ];
+    lines.forEach((l, i) => setTimeout(() => addLine(l.t, l.text), i * 40));
+  }
+
+  function addLine(type, text, delay = 0) {
+    setTimeout(() => {
+      const out = document.getElementById('termOutput');
+      const line = document.createElement('div');
+      line.className = 't-line';
+      const cls = {
+        prompt: 't-prompt-line', cmd: 't-cmd-text', info: 't-info',
+        val: 't-val', key: 't-key', warn: 't-warn', err: 't-err',
+        success: 't-success', header: 't-header', border: 't-border',
+      }[type] || 't-info';
+      line.innerHTML = `<span class="${cls}">${text}</span>`;
+      out.appendChild(line);
+      out.scrollTop = out.scrollHeight;
+    }, delay);
+  }
+
+  function addRaw(html, delay = 0) {
+    setTimeout(() => {
+      const out = document.getElementById('termOutput');
+      const line = document.createElement('div');
+      line.className = 't-line';
+      line.innerHTML = html;
+      out.appendChild(line);
+      out.scrollTop = out.scrollHeight;
+    }, delay);
+  }
+
+  function clearTerminal() {
+    document.getElementById('termOutput').innerHTML = '';
+    addLine('info', 'Terminal cleared. Type "help" for commands.', 0);
+  }
+
+  function recallHistory() {
+    if (cmdHistoryArr.length === 0) return;
+    historyIdx = Math.min(historyIdx + 1, cmdHistoryArr.length - 1);
+    document.getElementById('tInput').value = cmdHistoryArr[historyIdx];
+  }
+
+  function runCommand() {
+    const input = document.getElementById('tInput');
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    const cmd = raw.toLowerCase();
+    input.value = '';
+    cmdHistoryArr.unshift(raw);
+    historyIdx = -1;
+
+    // Update history panel
+    document.getElementById('cmdHistory').innerHTML = cmdHistoryArr.slice(0, 8).map(c =>
+      `<div style="padding:2px 0;cursor:pointer" onclick="document.getElementById('tInput').value='${c}'">&gt; ${c}</div>`
+    ).join('');
+
+    // Echo command
+    addLine('prompt', `marketlens> ${raw}`);
+
+    // Parse command
+    if (cmd === 'help') {
+      cmdHelp();
+    } else if (cmd.startsWith('analyze ')) {
+      const sym = cmd.split(' ')[1].toUpperCase();
+      cmdAnalyze(sym);
+    } else if (cmd.startsWith('dcf ')) {
+      const sym = cmd.split(' ')[1].toUpperCase();
+      cmdDCF(sym);
+    } else if (cmd.startsWith('monte ') || cmd.startsWith('montecarlo ')) {
+      const sym = cmd.split(' ').slice(-1)[0].toUpperCase();
+      cmdMonteCarlo(sym);
+    } else if (cmd.startsWith('technicals ') || cmd.startsWith('tech ')) {
+      const sym = cmd.split(' ')[1].toUpperCase();
+      cmdTechnicals(sym);
+    } else if (cmd.startsWith('compare ')) {
+      const syms = cmd.split(' ').slice(1).map(s=>s.toUpperCase());
+      cmdCompare(syms);
+    } else if (cmd === 'market' || cmd === 'markets') {
+      cmdMarket();
+    } else if (cmd.startsWith('news ')) {
+      const sym = cmd.split(' ')[1].toUpperCase();
+      cmdNews(sym);
+    } else if (cmd === 'top gainers' || cmd === 'gainers') {
+      cmdGainers();
+    } else if (cmd === 'top losers' || cmd === 'losers') {
+      cmdLosers();
+    } else if (cmd.startsWith('project ') || cmd.startsWith('forecast ')) {
+      const sym = cmd.split(' ')[1].toUpperCase();
+      cmdProject(sym);
+    } else if (cmd === 'clear') {
+      clearTerminal();
+    } else {
+      addLine('warn', `Unknown command: "${raw}". Type "help" for available commands.`);
+    }
+  }
+
+  // ── COMMANDS ──
+
+  function cmdHelp() {
+    const cmds = [
+      ['analyze <SYM>',       'Full AI fundamental + technical analysis'],
+      ['dcf <SYM>',           'DCF Valuation model (Pro+)'],
+      ['monte <SYM>',         'Monte Carlo simulation (Pro+)'],
+      ['tech <SYM>',          'Technical indicators deep dive'],
+      ['compare SYM1 SYM2',   'Side-by-side company comparison'],
+      ['market',              'Overall market snapshot'],
+      ['news <SYM>',          'Latest news for a stock'],
+      ['gainers',             'Top gainers today'],
+      ['losers',              'Top losers today'],
+      ['project <SYM>',       'AI price projection 30/90/180 days (Max)'],
+      ['clear',               'Clear terminal'],
+    ];
+    addLine('header', '');
+    addLine('header', '  Available Commands:');
+    addLine('border', '  ─────────────────────────────────────────────');
+    cmds.forEach(([c, d]) => {
+      addRaw(`<div class="t-line"><span class="t-prompt-sym" style="display:inline-block;width:240px;padding-left:1rem">${c}</span><span class="t-info">${d}</span></div>`);
+    });
+    addLine('info', '');
+    addLine('info', '  Example: analyze RELIANCE  |  dcf TCS  |  compare INFY WIPRO');
+    addLine('info', '');
+  }
+
+  function cmdAnalyze(sym) {
+    const delay = (n) => n * 60;
+    addLine('info', `⚡ Running deep AI analysis on ${sym}...`, delay(1));
+    addLine('info', '   Fetching fundamentals, technicals, peer comparison...', delay(2));
+
+    const stockData = generateStockData(sym);
+    const lines = [
+      {t:'border', s:''},
+      {t:'header', s:`┌─ FUNDAMENTAL ANALYSIS — ${sym} ─────────────────────────────`},
+      {t:'info',   s:`│  Company       : ${stockData.name}`},
+      {t:'info',   s:`│  Sector        : ${stockData.sector}`},
+      {t:'info',   s:`│  Market Cap    : ₹${stockData.marketCap}`},
+      {t:'border', s:'│'},
+      {t:'key',    s:`│  Price         : ₹${stockData.price}`},
+      {t:'info',   s:`│  52W High/Low  : ₹${stockData.high52} / ₹${stockData.low52}`},
+      {t:'warn',   s:`│  P/E Ratio     : ${stockData.pe}x  (Sector avg: ${stockData.sectorPE}x)`},
+      {t:'info',   s:`│  EPS (TTM)     : ₹${stockData.eps}`},
+      {t:'val',    s:`│  DCF Fair Value: ₹${stockData.dcfValue}  → ${stockData.upside}`},
+      {t:'info',   s:`│  Beta          : ${stockData.beta}  (${stockData.betaLabel})`},
+      {t:'border', s:'│'},
+      {t:'key',    s:`│  ROE           : ${stockData.roe}%`},
+      {t:'key',    s:`│  ROCE          : ${stockData.roce}%`},
+      {t:'key',    s:`│  Debt/Equity   : ${stockData.de}`},
+      {t:'key',    s:`│  Current Ratio : ${stockData.cr}`},
+      {t:'header', s:'└────────────────────────────────────────────────────────────'},
+      {t:'border', s:''},
+      {t:'header', s:'┌─ TECHNICAL SIGNALS ──────────────────────────────────────'},
+      {t:'info',   s:`│  RSI (14)      : ${stockData.rsi} → ${stockData.rsiLabel}`},
+      {t:'info',   s:`│  MACD          : ${stockData.macd}`},
+      {t:'info',   s:`│  50 DMA        : ₹${stockData.dma50}  (Price ${stockData.vs50})`},
+      {t:'info',   s:`│  200 DMA       : ₹${stockData.dma200} (Price ${stockData.vs200})`},
+      {t:'info',   s:`│  Volume        : ${stockData.volume} (${stockData.volLabel})`},
+      {t:'header', s:'└────────────────────────────────────────────────────────────'},
+      {t:'border', s:''},
+    ];
+
+    lines.forEach((l, i) => addLine(l.t, l.s, delay(3 + i)));
+
+    const finalDelay = delay(3 + lines.length);
+    addRaw(`<div class="t-line" style="padding-left:1rem"><span style="color:var(--accent-green);font-weight:700">✅ AI Signal: ${stockData.signal}</span>  |  <span class="t-info">Confidence: ${stockData.confidence}%</span>  |  <span class="t-key">Target: ₹${stockData.target}</span>  |  <span style="color:var(--accent-red)">SL: ₹${stockData.stopLoss}</span></div>`, finalDelay);
+    addLine('info', '', finalDelay + 60);
+  }
+
+  function cmdDCF(sym) {
+    if (!Auth.canAccess('valuation')) {
+      addLine('err', '🔒 DCF Valuation requires Pro plan or above.');
+      addLine('info', '   Upgrade at: marketlens.in/pricing');
+      return;
+    }
+    const d = generateStockData(sym);
+    addLine('info', `🧮 Running DCF Valuation for ${sym}...`);
+    setTimeout(() => {
+      const lines = [
+        {t:'header', s:`┌─ DCF VALUATION — ${sym} ─────────────────────────────────────`},
+        {t:'key',    s:`│  Revenue Growth (Y1-Y5) : ${(8+Math.random()*10).toFixed(1)}%`},
+        {t:'key',    s:`│  Terminal Growth Rate   : ${(3+Math.random()*2).toFixed(1)}%`},
+        {t:'key',    s:`│  WACC                   : ${(9+Math.random()*3).toFixed(1)}%`},
+        {t:'key',    s:`│  FCF (TTM)              : ₹${(Math.random()*50000+10000).toFixed(0)} Cr`},
+        {t:'border', s:'│'},
+        {t:'info',   s:`│  Bear Case Intrinsic    : ₹${(d.dcfValue*0.8).toFixed(0)}`},
+        {t:'val',    s:`│  Base Case Intrinsic    : ₹${d.dcfValue}  ← DCF Value`},
+        {t:'warn',   s:`│  Bull Case Intrinsic    : ₹${(d.dcfValue*1.25).toFixed(0)}`},
+        {t:'border', s:'│'},
+        {t:'info',   s:`│  Current Price          : ₹${d.price}`},
+        {t:'val',    s:`│  Margin of Safety       : ${((d.dcfValue - d.price) / d.price * 100).toFixed(1)}%`},
+        {t:'header', s:'└────────────────────────────────────────────────────────────'},
+      ];
+      lines.forEach((l, i) => setTimeout(() => addLine(l.t, l.s), i * 50));
+      setTimeout(() => addLine('success', `✅ Verdict: ${d.dcfValue > d.price ? 'UNDERVALUED' : 'OVERVALUED'} by ${Math.abs(((d.dcfValue - d.price) / d.price * 100)).toFixed(1)}%`), lines.length * 50 + 100);
+    }, 800);
+  }
+
+  function cmdMonteCarlo(sym) {
+    if (!Auth.canAccess('montecarlo')) {
+      addLine('err', '🔒 Monte Carlo requires Pro plan or above.');
+      return;
+    }
+    const d = generateStockData(sym);
+    addLine('info', `🎲 Running Monte Carlo Simulation for ${sym} (10,000 paths)...`);
+    addLine('info', '   Modeling geometric Brownian motion with historical volatility...');
+    setTimeout(() => {
+      const expReturn = (Math.random() * 30 + 5).toFixed(1);
+      const vol = (Math.random() * 20 + 15).toFixed(1);
+      const p90 = (d.price * 1.45).toFixed(0);
+      const p50 = (d.price * 1.18).toFixed(0);
+      const p10 = (d.price * 0.82).toFixed(0);
+      const lines = [
+        {t:'header', s:`┌─ MONTE CARLO SIMULATION — ${sym} (1 Year, 10,000 Paths) ────`},
+        {t:'key',    s:`│  Daily Drift (μ)        : +${(expReturn/252).toFixed(4)}%`},
+        {t:'key',    s:`│  Daily Volatility (σ)   : ${(vol/Math.sqrt(252)).toFixed(4)}%`},
+        {t:'key',    s:`│  Annual Volatility       : ${vol}%`},
+        {t:'border', s:'│'},
+        {t:'val',    s:`│  P90 Outcome (optimistic): ₹${p90}  (+${((p90-d.price)/d.price*100).toFixed(1)}%)`},
+        {t:'info',   s:`│  P50 Outcome (median)    : ₹${p50}  (+${((p50-d.price)/d.price*100).toFixed(1)}%)`},
+        {t:'warn',   s:`│  P10 Outcome (pessimistic): ₹${p10}  (${((p10-d.price)/d.price*100).toFixed(1)}%)`},
+        {t:'border', s:'│'},
+        {t:'info',   s:`│  Prob (Positive Return)  : ${(55+Math.random()*20).toFixed(1)}%`},
+        {t:'info',   s:`│  VaR (95%, 1 year)       : -${(vol * 1.65).toFixed(1)}%`},
+        {t:'info',   s:`│  Sharpe Ratio (est.)     : ${(expReturn/vol).toFixed(2)}`},
+        {t:'header', s:'└────────────────────────────────────────────────────────────'},
+      ];
+      lines.forEach((l,i)=>setTimeout(()=>addLine(l.t,l.s),i*50));
+      setTimeout(()=>addLine('success','✅ Simulation complete. View full chart: montecarlo.html'),lines.length*50+100);
+    }, 1200);
+  }
+
+  function cmdTechnicals(sym) {
+    const d = generateStockData(sym);
+    addLine('info', `📊 Fetching technical indicators for ${sym}...`);
+    setTimeout(() => {
+      const lines = [
+        {t:'header',s:`┌─ TECHNICAL ANALYSIS — ${sym} ──────────────────────────────`},
+        {t:'key',   s:`│  RSI(14)   : ${d.rsi} → ${d.rsiLabel}`},
+        {t:'key',   s:`│  MACD      : ${d.macd}`},
+        {t:'key',   s:`│  BB Upper  : ₹${(d.price*1.05).toFixed(0)}`},
+        {t:'key',   s:`│  BB Mid    : ₹${(d.price*0.99).toFixed(0)}`},
+        {t:'key',   s:`│  BB Lower  : ₹${(d.price*0.93).toFixed(0)}`},
+        {t:'border',s:'│'},
+        {t:'info',  s:`│  Stoch RSI : ${(Math.random()*100).toFixed(0)}`},
+        {t:'info',  s:`│  Williams%R: ${(-Math.random()*100).toFixed(0)}`},
+        {t:'info',  s:`│  ATR(14)   : ₹${(d.price*0.02).toFixed(0)}`},
+        {t:'info',  s:`│  OBV Trend : ${Math.random()>0.5?'Bullish ▲':'Bearish ▼'}`},
+        {t:'header',s:'└────────────────────────────────────────────────────────────'},
+      ];
+      lines.forEach((l,i)=>setTimeout(()=>addLine(l.t,l.s),i*50));
+    }, 600);
+  }
+
+  function cmdMarket() {
+    const lines = [
+      {t:'header',s:'┌─ MARKET SNAPSHOT ──────────────────────────────────────────'},
+      {t:'val',   s:'│  NIFTY 50    : 24,856.40  ▲ +207.40  (+0.84%)'},
+      {t:'val',   s:'│  SENSEX      : 81,543.22  ▲ +615.80  (+0.76%)'},
+      {t:'warn',  s:'│  BANK NIFTY  : 53,210.15  ▼ -171.40  (-0.32%)'},
+      {t:'val',   s:'│  NIFTY IT    : 37,842.60  ▲ +464.20  (+1.24%)'},
+      {t:'border',s:'│'},
+      {t:'info',  s:'│  FII Net     : ₹+4,200 Cr (Buyers)'},
+      {t:'info',  s:'│  DII Net     : ₹-1,800 Cr (Sellers)'},
+      {t:'info',  s:'│  India VIX   : 13.42 ▼ -0.87 (-6.1%)'},
+      {t:'val',   s:'│  GOLD        : ₹71,240 ▲ +320'},
+      {t:'warn',  s:'│  USD/INR     : 83.42 ▼ -0.10'},
+      {t:'header',s:'└────────────────────────────────────────────────────────────'},
+    ];
+    lines.forEach((l,i)=>setTimeout(()=>addLine(l.t,l.s),i*60));
+  }
+
+  function cmdGainers() {
+    const gainers = ['TATAMOTORS +2.14%','BAJAJFINSV +1.87%','SBIN +1.45%','RELIANCE +1.24%','INFY +1.32%'];
+    addLine('header','┌─ TOP GAINERS TODAY ─────────────────────────────────────');
+    gainers.forEach((g,i)=>setTimeout(()=>addLine('val',`│  ${i+1}. ${g}`),i*80));
+    setTimeout(()=>addLine('header','└────────────────────────────────────────────────────────────'),gainers.length*80+100);
+  }
+
+  function cmdLosers() {
+    const losers = ['POWERGRID -1.12%','COALINDIA -0.98%','HDFCBANK -0.89%','AXISBANK -0.67%','WIPRO -0.56%'];
+    addLine('header','┌─ TOP LOSERS TODAY ──────────────────────────────────────');
+    losers.forEach((l,i)=>setTimeout(()=>addLine('err',`│  ${i+1}. ${l}`),i*80));
+    setTimeout(()=>addLine('header','└────────────────────────────────────────────────────────────'),losers.length*80+100);
+  }
+
+  function cmdNews(sym) {
+    const headlines = [
+      `${sym}: Q3 results beat analyst estimates by 8%`,
+      `${sym} announces expansion into new segments`,
+      `Analysts upgrade ${sym} with target price revision`,
+      `${sym} institutional holding increases to 68.4%`,
+    ];
+    addLine('header',`┌─ LATEST NEWS — ${sym} ─────────────────────────────────────`);
+    headlines.forEach((h,i)=>setTimeout(()=>addLine('info',`│  [${i+1}] ${h}`),i*100));
+    setTimeout(()=>addLine('header','└────────────────────────────────────────────────────────────'),headlines.length*100+100);
+  }
+
+  function cmdCompare(syms) {
+    addLine('info', `📊 Comparing ${syms.join(' vs ')}...`);
+    setTimeout(() => {
+      const d1 = generateStockData(syms[0]||'INFY');
+      const d2 = generateStockData(syms[1]||'TCS');
+      addLine('header',`┌─ COMPARISON: ${syms[0]} vs ${syms[1] || 'TCS'} ─────────────────────────────`);
+      addLine('key',   `│  ${'Metric'.padEnd(16)} ${(syms[0]||'SYM1').padEnd(14)} ${syms[1]||'SYM2'}`);
+      addLine('border','│  ─────────────────────────────────────────────');
+      addLine('info',  `│  ${'Price'.padEnd(16)} ₹${String(d1.price).padEnd(13)} ₹${d2.price}`);
+      addLine('info',  `│  ${'P/E'.padEnd(16)} ${String(d1.pe+'x').padEnd(14)} ${d2.pe}x`);
+      addLine('info',  `│  ${'ROE'.padEnd(16)} ${String(d1.roe+'%').padEnd(14)} ${d2.roe}%`);
+      addLine('info',  `│  ${'RSI'.padEnd(16)} ${String(d1.rsi).padEnd(14)} ${d2.rsi}`);
+      addLine('info',  `│  ${'Signal'.padEnd(16)} ${String(d1.signal).padEnd(14)} ${d2.signal}`);
+      addLine('header','└────────────────────────────────────────────────────────────');
+    }, 700);
+  }
+
+  function cmdProject(sym) {
+    if (!Auth.canAccess('projections')) {
+      addLine('err', '🔒 Price Projections require Max plan.');
+      addLine('info', '   This feature uses ML (LSTM) models for price forecasting.');
+      addLine('info', '   Upgrade to Max: marketlens.in/pricing');
+      return;
+    }
+    const d = generateStockData(sym);
+    addLine('info', `🔮 Running ML price projection for ${sym}...`);
+    addLine('info', '   Model: LSTM + Macro factors | Confidence intervals: 80%');
+    setTimeout(() => {
+      addLine('header', `┌─ AI PRICE PROJECTION — ${sym} (LSTM Model) ─────────────────`);
+      addLine('val',    `│  30-day Target  : ₹${(d.price*1.05).toFixed(0)} (±₹${(d.price*0.03).toFixed(0)})`);
+      addLine('val',    `│  90-day Target  : ₹${(d.price*1.12).toFixed(0)} (±₹${(d.price*0.07).toFixed(0)})`);
+      addLine('val',    `│  180-day Target : ₹${(d.price*1.18).toFixed(0)} (±₹${(d.price*0.12).toFixed(0)})`);
+      addLine('border', '│');
+      addLine('warn',   `│  Model Accuracy (backtest): ${(72+Math.random()*15).toFixed(1)}%`);
+      addLine('info',   `│  Key drivers: Sector rotation, FII flows, macro trends`);
+      addLine('header', '└────────────────────────────────────────────────────────────');
+    }, 1500);
+  }
+
+  // ── STOCK DATA GENERATOR ──
+  function generateStockData(sym) {
+    const companies = {
+      RELIANCE: {name:'Reliance Industries',sector:'Conglomerate',basePrice:2541},
+      TCS: {name:'Tata Consultancy Services',sector:'IT',basePrice:3812},
+      INFY: {name:'Infosys Ltd',sector:'IT',basePrice:1456},
+      HDFCBANK: {name:'HDFC Bank',sector:'Banking',basePrice:1678},
+      WIPRO: {name:'Wipro Ltd',sector:'IT',basePrice:478},
+      SBIN: {name:'State Bank of India',sector:'Banking',basePrice:812},
+    };
+    const c = companies[sym] || {name:`${sym} Ltd`,sector:'Diversified',basePrice:1000+Math.random()*3000};
+    const p = c.basePrice + (Math.random()-0.5)*c.basePrice*0.05;
+    const rsi = 40 + Math.random() * 40;
+    const pe = 15 + Math.random() * 30;
+    return {
+      name: c.name, sector: c.sector,
+      price: p.toFixed(0),
+      marketCap: (p * (50+Math.random()*200) / 100).toFixed(0) + 'K Cr',
+      high52: (p*1.1).toFixed(0), low52: (p*0.8).toFixed(0),
+      pe: pe.toFixed(1), sectorPE: (pe*0.85).toFixed(1),
+      eps: (p/pe).toFixed(2),
+      dcfValue: (p*(1.05+Math.random()*0.25)).toFixed(0),
+      upside: `+${(10+Math.random()*20).toFixed(1)}% upside`,
+      beta: (0.6+Math.random()*0.8).toFixed(2),
+      betaLabel: Math.random()>0.5?'Moderate':'Low',
+      roe: (8+Math.random()*20).toFixed(1), roce: (10+Math.random()*15).toFixed(1),
+      de: (0.1+Math.random()*1).toFixed(2), cr: (1.2+Math.random()*2).toFixed(2),
+      rsi: rsi.toFixed(1),
+      rsiLabel: rsi<30?'Oversold':rsi>70?'Overbought':'Neutral',
+      macd: Math.random()>0.5?'Bullish Crossover ▲':'Bearish ▼',
+      dma50: (p*0.97).toFixed(0), dma200: (p*0.92).toFixed(0),
+      vs50: p>p*0.97?'Above ▲':'Below ▼',
+      vs200: p>p*0.92?'Above ▲':'Below ▼',
+      volume: (Math.random()*3+0.5).toFixed(1)+'Cr',
+      volLabel: Math.random()>0.5?'Above avg':'Below avg',
+      signal: ['BUY','ACCUMULATE','HOLD','SELL'][Math.floor(Math.random()*4)],
+      confidence: (60+Math.random()*30).toFixed(1),
+      target: (p*1.15).toFixed(0),
+      stopLoss: (p*0.92).toFixed(0),
+    };
+  }
+
+  // ── LEFT PANEL ──
+  function buildLeftPanel() {
+    const cmds = ['analyze RELIANCE','dcf TCS','monte INFY','tech HDFCBANK','market','gainers','compare INFY TCS'];
+    document.getElementById('cmdChips').innerHTML = cmds.map(c =>
+      `<span class="cmd-chip" onclick="document.getElementById('tInput').value='${c}';runCommand()">${c}</span>`
+    ).join('');
+
+    const stocks = [{sym:'RELIANCE',p:'2,541',up:true},{sym:'TCS',p:'3,812',up:true},{sym:'INFY',p:'1,456',up:false},{sym:'HDFCBANK',p:'1,678',up:true},{sym:'WIPRO',p:'478',up:true}];
+    document.getElementById('tWatchlist').innerHTML = stocks.map(s=>`
+      <div class="t-stock-item" onclick="document.getElementById('tInput').value='analyze ${s.sym}';runCommand()">
+        <div class="ts-sym">${s.sym}</div>
+        <div class="ts-price ${s.up?'text-green':'text-red'}">₹${s.p}</div>
+      </div>`).join('');
+  }
+
+  // ── MINI CHART ──
+  function buildMiniChart() {
+    const ctx = document.getElementById('miniChartCanvas').getContext('2d');
+    const data = ChartUtils.generatePriceData(7, 2400, 0.01);
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d=>d.x),
+        datasets: [{data: data.map(d=>d.y), borderColor: '#7c7cff', borderWidth: 1.5, backgroundColor: 'rgba(93,93,245,0.1)', fill: true, tension: 0.4, pointRadius: 0}]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: {legend:{display:false},tooltip:{enabled:false}}, scales: {x:{display:false},y:{display:false}} }
+    });
+  }
+</script>
+</body>
+</html>

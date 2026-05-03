@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markets — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .page-header { padding: calc(var(--header-h) + 2rem) 0 2rem; background: linear-gradient(180deg,var(--bg-deep),var(--bg-void)); border-bottom: 1px solid var(--border-subtle); }
+    .page-header h1 { font-family:var(--font-display); font-size:2rem; font-weight:800; margin-bottom:0.25rem; }
+    .page-header p { color:var(--text-secondary); }
+
+    /* INDEX CARDS */
+    .index-row { display:grid; grid-template-columns:repeat(6,1fr); gap:0.75rem; margin-bottom:2rem; }
+    @media(max-width:1100px){.index-row{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:600px){.index-row{grid-template-columns:repeat(2,1fr)}}
+
+    .idx-card {
+      background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md);
+      padding:1rem; cursor:pointer; transition:var(--t-mid);
+    }
+    .idx-card:hover { border-color:var(--border-mid); }
+    .idx-card.active { border-color:var(--blue-300); background:rgba(93,93,245,0.08); }
+    .idx-name { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.4rem; }
+    .idx-price { font-family:var(--font-mono); font-size:1.1rem; font-weight:700; margin-bottom:0.2rem; }
+    .idx-change { font-family:var(--font-mono); font-size:0.78rem; }
+
+    /* CHARTS ROW */
+    .charts-row { display:grid; grid-template-columns:2fr 1fr; gap:1.5rem; margin-bottom:2rem; }
+    @media(max-width:1000px){ .charts-row{grid-template-columns:1fr} }
+
+    /* SCREENER */
+    .screener-filters {
+      display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;
+      padding:1.25rem; background:var(--bg-card); border:1px solid var(--border-subtle);
+      border-radius:var(--radius-md); margin-bottom:1.5rem;
+    }
+    .filter-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); }
+    .filter-select {
+      background:var(--bg-elevated); border:1px solid var(--border-soft); border-radius:var(--radius-sm);
+      color:var(--text-primary); padding:0.4rem 0.75rem; font-size:0.8rem; font-family:var(--font-body); outline:none; cursor:pointer;
+    }
+    .filter-select:focus { border-color:var(--blue-300); }
+
+    /* STOCK TABLE */
+    .stock-table-wrap { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); overflow:hidden; }
+    .stock-table-header { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.5rem; border-bottom:1px solid var(--border-subtle); }
+    .stock-table-header h3 { font-family:var(--font-display); font-size:1rem; font-weight:700; }
+
+    .sparkline-cell { display:inline-block; width:70px; }
+
+    /* SECTOR OVERVIEW */
+    .sector-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+    @media(max-width:900px){.sector-grid{grid-template-columns:repeat(2,1fr)}}
+
+    .sector-card {
+      background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md);
+      padding:1.25rem; transition:var(--t-mid); cursor:pointer;
+    }
+    .sector-card:hover { border-color:var(--border-mid); transform:translateY(-2px); }
+    .sector-name { font-weight:700; font-size:0.875rem; margin-bottom:0.4rem; }
+    .sector-chg { font-family:var(--font-mono); font-size:1.1rem; font-weight:700; margin-bottom:0.5rem; }
+    .sector-bar { height:3px; border-radius:2px; background:var(--border-subtle); overflow:hidden; }
+    .sector-bar-fill { height:100%; border-radius:2px; }
+    .sector-top { font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem; }
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html" class="active">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="flex-between">
+      <div>
+        <div class="section-label">📊 Live Markets</div>
+        <h1>Market Overview</h1>
+        <p>NSE · BSE · Real-time indices, screener and sector analysis</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;color:var(--accent-green);font-size:0.8rem;font-weight:600">
+        <span style="width:8px;height:8px;background:var(--accent-green);border-radius:50%;box-shadow:0 0 8px var(--accent-green);display:inline-block;animation:blink 1.5s infinite"></span>
+        LIVE
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2rem;padding-bottom:4rem">
+
+  <!-- INDEX CARDS -->
+  <div class="index-row" id="indexRow"></div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="section-header">
+        <h3 id="mainChartTitle">📈 NIFTY 50</h3>
+        <div class="tabs" style="margin:0">
+          <button class="tab-btn active" onclick="setChartPeriod('1D',this)">1D</button>
+          <button class="tab-btn" onclick="setChartPeriod('1W',this)">1W</button>
+          <button class="tab-btn" onclick="setChartPeriod('1M',this)">1M</button>
+          <button class="tab-btn" onclick="setChartPeriod('3M',this)">3M</button>
+          <button class="tab-btn" onclick="setChartPeriod('1Y',this)">1Y</button>
+        </div>
+      </div>
+      <div style="height:300px"><canvas id="mainChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <h3>🥧 Market Breadth</h3>
+      </div>
+      <div style="height:200px"><canvas id="breadthChart"></canvas></div>
+      <div style="margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem">
+          <span style="color:var(--accent-green)">● Advances: 1,248</span>
+          <span style="color:var(--accent-red)">● Declines: 896</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem">
+          <span style="color:var(--text-muted)">Unchanged: 142</span>
+          <span style="color:var(--accent-gold)">52W High: 87 | Low: 23</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTOR OVERVIEW -->
+  <div class="mb-4">
+    <div class="section-header mb-3">
+      <h3>🏭 Sector Performance</h3>
+      <span style="font-size:0.75rem;color:var(--text-muted)">Today</span>
+    </div>
+    <div class="sector-grid" id="sectorGrid"></div>
+  </div>
+
+  <!-- SCREENER -->
+  <div class="mb-4">
+    <div class="section-header mb-3">
+      <h3>🔍 Stock Screener</h3>
+      <a href="terminal.html" class="btn btn-cyan" style="font-size:0.78rem;padding:0.35rem 0.8rem">⚡ AI Screen</a>
+    </div>
+    <div class="screener-filters">
+      <span class="filter-label">Filter:</span>
+      <select class="filter-select" id="fSector" onchange="filterStocks()">
+        <option value="">All Sectors</option>
+        <option>IT</option><option>Banking</option><option>FMCG</option>
+        <option>Auto</option><option>Pharma</option><option>Energy</option>
+      </select>
+      <select class="filter-select" id="fSignal" onchange="filterStocks()">
+        <option value="">All Signals</option>
+        <option>BUY</option><option>ACCUMULATE</option><option>HOLD</option><option>SELL</option>
+      </select>
+      <select class="filter-select" id="fMktCap" onchange="filterStocks()">
+        <option value="">All Market Caps</option>
+        <option>Large Cap</option><option>Mid Cap</option><option>Small Cap</option>
+      </select>
+      <select class="filter-select" id="fChange" onchange="filterStocks()">
+        <option value="">Any Change</option>
+        <option>Gainers Only</option><option>Losers Only</option>
+      </select>
+      <button class="btn btn-ghost" style="font-size:0.8rem;padding:0.4rem 0.8rem" onclick="resetFilters()">Reset</button>
+      <span id="filterCount" style="font-size:0.78rem;color:var(--text-muted);margin-left:auto"></span>
+    </div>
+
+    <div class="stock-table-wrap">
+      <div class="stock-table-header">
+        <h3>NSE Stocks</h3>
+        <div style="font-size:0.78rem;color:var(--text-muted)" id="lastUpdate">Updated just now</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Symbol</th><th>Company</th><th>Sector</th>
+              <th>Price</th><th>Change</th><th>Vol</th>
+              <th>P/E</th><th>Mkt Cap</th><th>Signal</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="stocksBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  // INDEX DATA
+  const INDICES = [
+    {name:'NIFTY 50',price:'24,856.40',chg:'+207.40',pct:'+0.84%',up:true,base:24200},
+    {name:'SENSEX',price:'81,543.22',chg:'+615.80',pct:'+0.76%',up:true,base:80000},
+    {name:'BANK NIFTY',price:'53,210.15',chg:'-171.40',pct:'-0.32%',up:false,base:53500},
+    {name:'NIFTY IT',price:'37,842.60',chg:'+464.20',pct:'+1.24%',up:true,base:36500},
+    {name:'NIFTY MIDCAP',price:'56,712.30',chg:'+745.50',pct:'+1.32%',up:true,base:55000},
+    {name:'INDIA VIX',price:'13.42',chg:'-0.87',pct:'-6.1%',up:false,base:14.5},
+  ];
+
+  const STOCKS_DATA = [
+    {sym:'RELIANCE',name:'Reliance Industries',sector:'Energy',price:2541.30,chg:31.20,pct:1.24,vol:'8.4M',pe:28.4,mkt:'19.82L Cr',sig:'BUY',up:true},
+    {sym:'HDFCBANK',name:'HDFC Bank Ltd',sector:'Banking',price:1678.90,chg:14.80,pct:0.89,vol:'12.1M',pe:18.2,mkt:'12.75L Cr',sig:'ACCUMULATE',up:true},
+    {sym:'TCS',name:'Tata Consultancy Services',sector:'IT',price:3812.55,chg:-25.40,pct:-0.67,vol:'2.1M',pe:32.1,mkt:'13.92L Cr',sig:'HOLD',up:false},
+    {sym:'INFY',name:'Infosys Ltd',sector:'IT',price:1456.20,chg:5.10,pct:0.35,vol:'5.3M',pe:24.5,mkt:'6.05L Cr',sig:'BUY',up:true},
+    {sym:'ICICIBANK',name:'ICICI Bank Ltd',sector:'Banking',price:1123.45,chg:12.50,pct:1.12,vol:'9.8M',pe:19.4,mkt:'7.85L Cr',sig:'BUY',up:true},
+    {sym:'BHARTIARTL',name:'Bharti Airtel Ltd',sector:'Telecom',price:1423.80,chg:-12.40,pct:-0.87,vol:'4.2M',pe:45.3,mkt:'8.02L Cr',sig:'HOLD',up:false},
+    {sym:'ITC',name:'ITC Ltd',sector:'FMCG',price:428.30,chg:2.40,pct:0.56,vol:'15.6M',pe:26.8,mkt:'5.34L Cr',sig:'BUY',up:true},
+    {sym:'KOTAKBANK',name:'Kotak Mahindra Bank',sector:'Banking',price:1784.20,chg:8.40,pct:0.47,vol:'3.1M',pe:21.5,mkt:'3.54L Cr',sig:'ACCUMULATE',up:true},
+    {sym:'HINDUNILVR',name:'Hindustan Unilever Ltd',sector:'FMCG',price:2234.10,chg:-4.70,pct:-0.21,vol:'1.5M',pe:52.4,mkt:'5.25L Cr',sig:'HOLD',up:false},
+    {sym:'LT',name:'Larsen & Toubro Ltd',sector:'Infra',price:3210.45,chg:45.30,pct:1.43,vol:'1.2M',pe:35.1,mkt:'4.51L Cr',sig:'BUY',up:true},
+  ];
+
+  const SECTORS = [
+    {name:'NIFTY BANK',chg:'+1.12%',up:true,top:'HDFCBANK'},
+    {name:'NIFTY IT',chg:'+0.84%',up:true,top:'INFY'},
+    {name:'NIFTY AUTO',chg:'-0.34%',up:false,top:'MARUTI'},
+    {name:'NIFTY FMCG',chg:'+0.45%',up:true,top:'ITC'},
+  ];
+
+  function renderSectors() {
+    const grid = document.getElementById('sectorGrid');
+    if(!grid) return;
+    grid.innerHTML = SECTORS.map(s=>`
+      <div class="sector-card">
+        <div class="sector-name">${s.name}</div>
+        <div class="sector-chg ${s.up?'text-green':'text-red'}">${s.up?'▲':'▼'} ${s.chg}</div>
+        <div class="sector-bar"><div class="sector-bar-fill" style="width:70%;background:${s.up?'var(--accent-green)':'var(--accent-red)'}"></div></div>
+        <div class="sector-top">Top: <strong>${s.top}</strong></div>
+      </div>`).join('');
+  }
+
+  function renderStocks(data) {
+    const body = document.getElementById('stocksBody');
+    if(!body) return;
+    body.innerHTML = data.map(s => `
+      <tr>
+        <td style="font-weight:700;color:var(--blue-200)">${s.sym}</td>
+        <td style="font-family:var(--font-body);font-size:0.8rem;color:var(--text-secondary)">${s.name}</td>
+        <td><span class="plan-badge plan-free" style="font-size:0.6rem">${s.sector}</span></td>
+        <td style="font-weight:600">₹${s.price.toLocaleString()}</td>
+        <td class="${s.up?'text-green':'text-red'}">${s.up?'▲':'▼'} ${s.pct}%</td>
+        <td>${s.vol}</td>
+        <td>${s.pe}</td>
+        <td>${s.mkt}</td>
+        <td><span class="plan-badge ${s.sig==='BUY'?'plan-pro':'plan-free'}">${s.sig}</span></td>
+        <td><a href="terminal.html?sym=${s.sym}" class="btn btn-ghost" style="padding:0.25rem 0.5rem;font-size:0.7rem">Trade</a></td>
+      </tr>`).join('');
+  }
+
+  function filterStocks() {
+    const sector = document.getElementById('fSector').value;
+    const signal = document.getElementById('fSignal').value;
+    let filtered = STOCKS_DATA;
+    if(sector) filtered = filtered.filter(s=>s.sector===sector);
+    if(signal) filtered = filtered.filter(s=>s.sig===signal);
+    renderStocks(filtered);
+    document.getElementById('filterCount').textContent = `Showing ${filtered.length} of ${STOCKS_DATA.length} stocks`;
+  }
+
+  function resetFilters() {
+    document.getElementById('fSector').value = '';
+    document.getElementById('fSignal').value = '';
+    filterStocks();
+  }
+
+  const indexRow = document.getElementById('indexRow');
+  INDICES.forEach((idx,i) => {
+    const card = document.createElement('div');
+    card.className = 'idx-card' + (i===0?' active':'');
+    card.onclick = () => {
+      document.querySelectorAll('.idx-card').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');
+      document.getElementById('mainChartTitle').textContent = `📈 ${idx.name}`;
+      buildMainChart(idx.base, i===0?0.003:0.01);
+    };
+    card.innerHTML = `
+      <div class="idx-name">${idx.name}</div>
+      <div class="idx-price">${idx.price}</div>
+      <div class="idx-change ${idx.up?'text-green':'text-red'}">${idx.up?'▲':'▼'} ${idx.pct}</div>`;
+    indexRow.appendChild(card);
+  });
+
+  // MAIN CHART
+  let mainChartInst = null;
+  function buildMainChart(base=24200, vol=0.003, days=1) {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    const data = ChartUtils.generatePriceData(days===1?48:days, base, vol);
+    if (mainChartInst) mainChartInst.destroy();
+    const isUp = data[data.length-1].y >= data[0].y;
+    const color = isUp ? '0,230,118' : '255,71,87';
+    const grad = ChartUtils.gradient(ctx, color);
+    mainChartInst = new Chart(ctx, {
+      type:'line',
+      data:{ labels:data.map(d=>d.x), datasets:[{data:data.map(d=>d.y), borderColor:`rgb(${color})`, borderWidth:2, backgroundColor:grad, fill:true, tension:0.4, pointRadius:0}] },
+      options:{ ...ChartUtils.defaultOptions(), animation:{duration:400} }
+    });
+  }
+
+  function setChartPeriod(p, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // Fixed syntax error: removed '1:'
+    const daysMap = { '1D': 1, '1W': 7, '1M': 30, '3M': 90, '1Y': 365 };
+    const days = daysMap[p] || 1;
+    buildMainChart(24200, p === '1D' ? 0.003 : 0.015, days);
+  }
+  // Wrap all initialization in 'load' to ensure all libraries (Chart.js) and DOM are ready
+  window.addEventListener('load', () => {
+    console.log('MarketLens Markets: Initializing charts and screener...');
+
+    if (typeof Chart === 'undefined') {
+      console.error('Chart.js library not loaded. Charts will not be rendered.');
+      showToast('Chart.js failed to load. Please check your connection.', 'error');
+      return;
+    }
+
+    try {
+      if (window.ChartUtils) {
+        buildMainChart();
+      } else {
+        console.warn('ChartUtils not found in window, using fallback chart data.');
+        buildMainChart(24200, 0.003, 30);
+      }
+      
+      // BREADTH CHART
+      const breadthCanvas = document.getElementById('breadthChart');
+      if (breadthCanvas) {
+        const breadthCtx = breadthCanvas.getContext('2d');
+        new Chart(breadthCtx, {
+          type:'doughnut',
+          data:{ labels:['Advances','Declines','Unchanged'], datasets:[{data:[1248,896,142], backgroundColor:['rgba(0,230,118,0.8)','rgba(255,71,87,0.8)','rgba(90,90,138,0.6)'], borderWidth:0, hoverOffset:8}] },
+          options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{backgroundColor:'#0d0d2b',bodyColor:'#f0f0ff',padding:10} }, cutout:'70%' }
+        });
+      }
+
+      renderSectors();
+      renderStocks(STOCKS_DATA);
+      document.getElementById('filterCount').textContent = `Showing ${STOCKS_DATA.length} of ${STOCKS_DATA.length} stocks`;
+
+      // Simulate live updates
+      setInterval(() => {
+        const lastUpdateEl = document.getElementById('lastUpdate');
+        if (lastUpdateEl) lastUpdateEl.textContent = 'Updated ' + new Date().toLocaleTimeString();
+      }, 5000);
+
+    } catch (err) {
+      console.error('Error during market initialization:', err);
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+</script>
+</body>
+</html>

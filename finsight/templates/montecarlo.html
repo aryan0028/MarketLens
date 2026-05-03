@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monte Carlo — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .page-header { padding: calc(var(--nav-h) + 36px + 2rem) 0 2rem; background:var(--grad-hero); border-bottom:1px solid var(--border-subtle); }
+    .page-header h1 { font-family:var(--font-display); font-size:2rem; font-weight:800; }
+    .page-header p  { color:var(--text-secondary); }
+
+    .sim-layout { display:grid; grid-template-columns:320px 1fr; gap:1.5rem; }
+    @media(max-width:1000px){ .sim-layout{grid-template-columns:1fr} }
+
+    .input-panel { display:flex; flex-direction:column; gap:1.25rem; }
+
+    .range-input { width:100%; appearance:none; height:4px; background:var(--border-soft); border-radius:2px; outline:none; cursor:pointer; }
+    .range-input::-webkit-slider-thumb { appearance:none; width:16px; height:16px; border-radius:50%; background:var(--blue-300); cursor:pointer; box-shadow:var(--glow-sm); }
+
+    .result-metric {
+      background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md);
+      padding:1rem; text-align:center;
+    }
+    .rm-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.4rem; }
+    .rm-value { font-family:var(--font-display); font-size:1.4rem; font-weight:800; }
+    .rm-sub   { font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem; }
+
+    .prob-bar-wrap { background:var(--border-subtle); border-radius:4px; height:8px; overflow:hidden; margin-top:0.5rem; }
+    .prob-bar { height:100%; border-radius:4px; transition:width 0.8s ease; }
+
+    .path-legend { display:flex; gap:1.5rem; flex-wrap:wrap; font-size:0.78rem; margin-top:0.75rem; }
+    .path-legend-item { display:flex; align-items:center; gap:0.4rem; }
+    .legend-dot { width:12px; height:3px; border-radius:2px; }
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="terminal.html"  class="sidebar-link"><span class="icon">⚡</span> Terminal</a>
+    <a href="markets.html"   class="sidebar-link"><span class="icon">📊</span> Markets</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Research</div>
+    <a href="valuation.html"   class="sidebar-link"><span class="icon">🧮</span> Valuation</a>
+    <a href="montecarlo.html"  class="sidebar-link active"><span class="icon">🎲</span> Monte Carlo</a>
+    <a href="projection.html"  class="sidebar-link"><span class="icon">🔮</span> Projections</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Assets</div>
+    <a href="derivatives.html" class="sidebar-link"><span class="icon">📉</span> Derivatives</a>
+    <a href="currency.html"    class="sidebar-link"><span class="icon">💱</span> Currency</a>
+    <a href="commodities.html" class="sidebar-link"><span class="icon">🥇</span> Commodities</a>
+  </div>
+</aside>
+
+<main class="main-content">
+
+  <div class="flex-between mb-4">
+    <div>
+      <div class="section-label">🎲 Risk Analytics</div>
+      <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800">Monte Carlo Simulation</h1>
+      <p style="color:var(--text-secondary)">Model 10,000+ price paths using Geometric Brownian Motion</p>
+    </div>
+    <div id="planGate"></div>
+  </div>
+
+  <div id="lockedOverlay" style="display:none;text-align:center;padding:4rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-xl)">
+    <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.5rem">Pro Feature</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">Monte Carlo simulation requires Pro or Max plan</p>
+    <a href="pricing.html" class="btn btn-primary btn-lg">Upgrade to Pro →</a>
+  </div>
+
+  <div id="simContent">
+
+    <div class="sim-layout">
+      <!-- LEFT: Inputs -->
+      <div class="input-panel">
+        <div class="card">
+          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">⚙️ Simulation Parameters</h3>
+
+          <div class="form-group">
+            <label class="form-label">Stock Symbol</label>
+            <select class="form-input" id="simSym">
+              <option>RELIANCE</option><option>TCS</option><option>INFY</option>
+              <option>HDFCBANK</option><option>WIPRO</option><option>SBIN</option>
+              <option>TATAMOTORS</option><option>BAJFINANCE</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Starting Price (₹)</label>
+            <input type="number" class="form-input" id="simPrice" value="2541" min="1">
+          </div>
+
+          <div class="form-group">
+            <div class="flex-between mb-1">
+              <label class="form-label" style="margin:0">Annual Volatility (%)</label>
+              <span id="volDisplay" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">25%</span>
+            </div>
+            <input type="range" class="range-input" id="simVol" min="5" max="60" value="25" oninput="document.getElementById('volDisplay').textContent=this.value+'%'">
+          </div>
+
+          <div class="form-group">
+            <div class="flex-between mb-1">
+              <label class="form-label" style="margin:0">Expected Annual Return (%)</label>
+              <span id="retDisplay" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">12%</span>
+            </div>
+            <input type="range" class="range-input" id="simReturn" min="-20" max="40" value="12" oninput="document.getElementById('retDisplay').textContent=this.value+'%'">
+          </div>
+
+          <div class="form-group">
+            <div class="flex-between mb-1">
+              <label class="form-label" style="margin:0">Simulation Period (Days)</label>
+              <span id="daysDisplay" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">252</span>
+            </div>
+            <input type="range" class="range-input" id="simDays" min="30" max="500" value="252" oninput="document.getElementById('daysDisplay').textContent=this.value">
+          </div>
+
+          <div class="form-group">
+            <div class="flex-between mb-1">
+              <label class="form-label" style="margin:0">Number of Paths</label>
+              <span id="pathsDisplay" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--blue-200)">1,000</span>
+            </div>
+            <input type="range" class="range-input" id="simPaths" min="100" max="5000" step="100" value="1000"
+              oninput="document.getElementById('pathsDisplay').textContent=parseInt(this.value).toLocaleString()">
+          </div>
+
+          <button class="btn btn-primary w-full flex-center" style="justify-content:center;margin-top:0.5rem" onclick="runSimulation()">
+            🎲 Run Simulation
+          </button>
+        </div>
+
+        <!-- Results Summary -->
+        <div id="resultsSummary" style="display:none">
+          <div class="grid-2">
+            <div class="result-metric">
+              <div class="rm-label">P90 Target</div>
+              <div class="rm-value text-green" id="p90Val">—</div>
+              <div class="rm-sub">Optimistic</div>
+            </div>
+            <div class="result-metric">
+              <div class="rm-label">P50 Median</div>
+              <div class="rm-value text-cyan" id="p50Val">—</div>
+              <div class="rm-sub">Expected</div>
+            </div>
+            <div class="result-metric">
+              <div class="rm-label">P10 Target</div>
+              <div class="rm-value text-red" id="p10Val">—</div>
+              <div class="rm-sub">Pessimistic</div>
+            </div>
+            <div class="result-metric">
+              <div class="rm-label">Sharpe Ratio</div>
+              <div class="rm-value text-gold" id="sharpeVal">—</div>
+              <div class="rm-sub">Risk-adjusted</div>
+            </div>
+          </div>
+
+          <div class="card mt-2">
+            <div style="font-size:0.8rem;font-weight:700;margin-bottom:1rem">Probability Distribution</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem">
+              <span>Prob. Positive Return</span>
+              <span id="probPos" style="color:var(--accent-green)">—</span>
+            </div>
+            <div class="prob-bar-wrap">
+              <div class="prob-bar" id="probBar" style="background:var(--grad-accent);width:0%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-top:0.75rem">
+              <span>VaR (95%, 1Y)</span>
+              <span id="varVal" style="color:var(--accent-red)">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-top:0.4rem">
+              <span>Max Drawdown (avg)</span>
+              <span id="drawdownVal" style="color:var(--accent-orange)">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Charts -->
+      <div>
+        <div class="card mb-3">
+          <div class="section-header">
+            <h3>📈 Simulated Price Paths</h3>
+            <span id="pathsLabel" style="font-size:0.78rem;color:var(--text-muted)">Run simulation to see paths</span>
+          </div>
+          <div style="height:320px"><canvas id="pathsChart"></canvas></div>
+          <div class="path-legend" id="pathLegend">
+            <div class="path-legend-item"><div class="legend-dot" style="background:rgba(0,230,118,0.8)"></div> P90 (Optimistic)</div>
+            <div class="path-legend-item"><div class="legend-dot" style="background:rgba(93,93,245,0.8)"></div> P50 (Median)</div>
+            <div class="path-legend-item"><div class="legend-dot" style="background:rgba(255,71,87,0.8)"></div> P10 (Pessimistic)</div>
+            <div class="path-legend-item"><div class="legend-dot" style="background:rgba(160,160,200,0.25)"></div> Random paths</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h3>📊 Final Price Distribution</h3>
+            <span style="font-size:0.78rem;color:var(--text-muted)">Histogram of end-of-period prices</span>
+          </div>
+          <div style="height:220px"><canvas id="histChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /simContent -->
+</main>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    if (!Auth.canAccess('montecarlo')) {
+      document.getElementById('simContent').style.display = 'none';
+      document.getElementById('lockedOverlay').style.display = 'block';
+      return;
+    }
+    document.getElementById('planGate').innerHTML = `<span class="plan-badge plan-${Auth.getPlan()}">${Auth.getPlan().toUpperCase()}</span>`;
+    runSimulation();
+  });
+
+  let pathsChartInst = null, histChartInst = null;
+
+  function generateGBMPaths(S0, mu, sigma, T, N, numPaths) {
+    const dt = T / N;
+    const paths = [];
+    const sqrtDt = Math.sqrt(dt);
+    for (let p = 0; p < numPaths; p++) {
+      const path = [S0];
+      let S = S0;
+      for (let t = 1; t <= N; t++) {
+        const Z = boxMuller();
+        S = S * Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * sqrtDt * Z);
+        path.push(S);
+      }
+      paths.push(path);
+    }
+    return paths;
+  }
+
+  function boxMuller() {
+    const u1 = Math.random(), u2 = Math.random();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+
+  function percentile(arr, p) {
+    const sorted = [...arr].sort((a,b) => a-b);
+    const idx = Math.floor(p/100 * sorted.length);
+    return sorted[Math.min(idx, sorted.length-1)];
+  }
+
+  function runSimulation() {
+    const S0    = parseFloat(document.getElementById('simPrice').value);
+    const vol   = parseFloat(document.getElementById('simVol').value) / 100;
+    const ret   = parseFloat(document.getElementById('simReturn').value) / 100;
+    const days  = parseInt(document.getElementById('simDays').value);
+    const paths = Math.min(parseInt(document.getElementById('simPaths').value), 2000);
+    const sym   = document.getElementById('simSym').value;
+
+    document.querySelector('[onclick="runSimulation()"]').innerHTML = '<span class="spinner"></span> Simulating...';
+
+    setTimeout(() => {
+      const allPaths = generateGBMPaths(S0, ret, vol, days/252, days, paths);
+      const finalPrices = allPaths.map(p => p[p.length-1]);
+
+      const p90 = percentile(finalPrices, 90);
+      const p50 = percentile(finalPrices, 50);
+      const p10 = percentile(finalPrices, 10);
+      const probPos = finalPrices.filter(p => p > S0).length / finalPrices.length * 100;
+      const varVal  = (vol * 1.645 * 100).toFixed(1);
+      const sharpe  = ((ret - 0.065) / vol).toFixed(2);
+      const drawdown = (vol * 0.8 * 100).toFixed(1);
+
+      // Update metrics
+      document.getElementById('resultsSummary').style.display = 'block';
+      document.getElementById('p90Val').textContent = `₹${p90.toFixed(0)}`;
+      document.getElementById('p50Val').textContent = `₹${p50.toFixed(0)}`;
+      document.getElementById('p10Val').textContent = `₹${p10.toFixed(0)}`;
+      document.getElementById('sharpeVal').textContent = sharpe;
+      document.getElementById('probPos').textContent = `${probPos.toFixed(1)}%`;
+      document.getElementById('varVal').textContent = `-${varVal}%`;
+      document.getElementById('drawdownVal').textContent = `-${drawdown}%`;
+      document.getElementById('probBar').style.width = `${probPos}%`;
+      document.getElementById('pathsLabel').textContent = `${paths.toLocaleString()} simulated paths · ${sym}`;
+
+      buildPathsChart(allPaths, S0, p90, p50, p10, days);
+      buildHistChart(finalPrices, S0);
+
+      document.querySelector('[onclick="runSimulation()"]').innerHTML = '🎲 Run Simulation';
+      showToast(`Simulation complete: ${paths.toLocaleString()} paths ran successfully`, 'success');
+    }, 500);
+  }
+
+  function buildPathsChart(allPaths, S0, p90, p50, p10, days) {
+    const ctx = document.getElementById('pathsChart').getContext('2d');
+    const labels = Array.from({length: allPaths[0].length}, (_,i) => i);
+
+    // Get percentile paths
+    const endPrices = allPaths.map((p,i) => ({idx:i, end:p[p.length-1]}));
+    endPrices.sort((a,b)=>a.end-b.end);
+    const p90Path = allPaths[endPrices[Math.floor(0.9*endPrices.length)].idx];
+    const p50Path = allPaths[endPrices[Math.floor(0.5*endPrices.length)].idx];
+    const p10Path = allPaths[endPrices[Math.floor(0.1*endPrices.length)].idx];
+
+    // Sample random paths for background
+    const samplePaths = allPaths.filter((_,i) => i % Math.ceil(allPaths.length/50) === 0).slice(0,50);
+
+    const datasets = samplePaths.map(p => ({
+      data: p, borderColor: 'rgba(160,160,200,0.08)', borderWidth: 1,
+      pointRadius: 0, fill: false, tension: 0,
+    }));
+
+    datasets.push({label:'P90', data:p90Path, borderColor:'rgba(0,230,118,0.9)', borderWidth:2.5, pointRadius:0, fill:false, tension:0.3});
+    datasets.push({label:'P50', data:p50Path, borderColor:'rgba(93,93,245,0.9)',  borderWidth:2.5, pointRadius:0, fill:false, tension:0.3});
+    datasets.push({label:'P10', data:p10Path, borderColor:'rgba(255,71,87,0.9)',  borderWidth:2.5, pointRadius:0, fill:false, tension:0.3});
+
+    if (pathsChartInst) pathsChartInst.destroy();
+    pathsChartInst = new Chart(ctx, {
+      type:'line',
+      data:{labels, datasets},
+      options:{
+        responsive:true, maintainAspectRatio:false, animation:{duration:600},
+        plugins:{legend:{display:false}, tooltip:{mode:'index', filter:(item)=>item.dataset.label}},
+        scales:{
+          x:{display:false},
+          y:{grid:{color:'rgba(100,100,255,0.06)'}, ticks:{color:'#5a5a8a',font:{size:11}}, position:'right'}
+        }
+      }
+    });
+  }
+
+  function buildHistChart(finalPrices, S0) {
+    const ctx = document.getElementById('histChart').getContext('2d');
+    const min = Math.min(...finalPrices);
+    const max = Math.max(...finalPrices);
+    const bins = 30;
+    const binSize = (max - min) / bins;
+    const counts = new Array(bins).fill(0);
+    const labels = [];
+
+    for (let i = 0; i < bins; i++) {
+      labels.push((min + i*binSize).toFixed(0));
+    }
+    finalPrices.forEach(p => {
+      const bin = Math.min(Math.floor((p-min)/binSize), bins-1);
+      counts[bin]++;
+    });
+
+    const colors = labels.map(l => parseFloat(l) >= S0 ? 'rgba(0,230,118,0.65)' : 'rgba(255,71,87,0.65)');
+
+    if (histChartInst) histChartInst.destroy();
+    histChartInst = new Chart(ctx, {
+      type:'bar',
+      data:{labels, datasets:[{data:counts, backgroundColor:colors, borderRadius:3, borderWidth:0}]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}, tooltip:{callbacks:{title:items=>`Price: ₹${items[0].label}`, label:item=>`Frequency: ${item.raw}`}}},
+        scales:{
+          x:{ticks:{color:'#5a5a8a',maxTicksLimit:6,font:{size:10}}, grid:{display:false}},
+          y:{ticks:{color:'#5a5a8a',font:{size:10}}, grid:{color:'rgba(100,100,255,0.06)'}}
+        }
+      }
+    });
+  }
+
+  window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY>50));
+</script>
+</body>
+</html>

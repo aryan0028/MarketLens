@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <style>
+    .pricing-hero {
+      padding: calc(var(--nav-h) + 4rem) 0 4rem;
+      text-align: center;
+      background: var(--grad-hero);
+      position: relative; overflow: hidden;
+    }
+    .pricing-hero::before {
+      content:''; position:absolute; inset:0;
+      background-image: linear-gradient(rgba(93,93,245,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(93,93,245,0.06) 1px,transparent 1px);
+      background-size:50px 50px;
+    }
+    .pricing-hero .orb1 { position:absolute; width:500px; height:500px; background:radial-gradient(circle,rgba(93,93,245,0.15) 0%,transparent 70%); top:-200px; left:-100px; border-radius:50%; }
+    .pricing-hero .orb2 { position:absolute; width:400px; height:400px; background:radial-gradient(circle,rgba(140,60,240,0.12) 0%,transparent 70%); bottom:-100px; right:-100px; border-radius:50%; }
+    .pricing-hero h1 { font-family:var(--font-display); font-size:clamp(2.5rem,5vw,3.5rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:1rem; position:relative; }
+    .pricing-hero p { color:var(--text-secondary); font-size:1.05rem; max-width:550px; margin:0 auto 2rem; position:relative; }
+
+    .toggle-wrap {
+      display: inline-flex; align-items: center; gap: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 30px; padding: 4px;
+      position: relative;
+    }
+    .toggle-btn { padding: 0.4rem 1.2rem; border-radius: 24px; border: none; background: none; font-family: var(--font-body); font-size: 0.875rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--t-mid); }
+    .toggle-btn.active { background: var(--grad-accent); color: #fff; box-shadow: var(--glow-sm); }
+    .save-badge { background: rgba(0,230,118,0.15); border: 1px solid rgba(0,230,118,0.3); color: var(--accent-green); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+    /* PLANS */
+    .plans-container { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; }
+    .plans-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; align-items: start; }
+    @media(max-width:900px){ .plans-row{grid-template-columns:1fr; max-width:460px; margin:0 auto} }
+
+    .plan-box {
+      background: var(--grad-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 2.25rem;
+      transition: var(--t-mid);
+      position: relative; overflow: hidden;
+    }
+    .plan-box:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,30,0.5); }
+    .plan-box.featured {
+      border-color: var(--purple-400);
+      background: linear-gradient(145deg, #0f0f3a 0%, #1a0048 100%);
+      transform: scale(1.03);
+    }
+    .plan-box.featured:hover { transform: scale(1.03) translateY(-4px); }
+    .plan-box.featured::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--grad-accent);
+    }
+
+    .popular-chip {
+      position: absolute; top: 1.25rem; right: 1.25rem;
+      background: var(--grad-accent); color: #fff;
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px;
+      box-shadow: var(--glow-sm);
+    }
+
+    .plan-tier { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .plan-name { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .plan-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.75rem; line-height: 1.5; }
+
+    .price-wrap { margin-bottom: 1.75rem; }
+    .price-main { display: flex; align-items: baseline; gap: 2px; }
+    .price-curr { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .price-num  { font-family: var(--font-display); font-size: 3rem; font-weight: 800; line-height: 1; }
+    .price-per  { font-size: 0.85rem; color: var(--text-muted); margin-left: 4px; align-self: center; }
+    .price-annual { font-size: 0.8rem; color: var(--accent-green); margin-top: 0.25rem; }
+
+    .plan-cta {
+      width: 100%; padding: 0.85rem;
+      border: none; border-radius: var(--radius-md);
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: var(--t-mid);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .cta-free    { background: var(--border-subtle); border: 1px solid var(--border-soft); color: var(--text-secondary); }
+    .cta-free:hover { background: var(--border-soft); color: var(--text-primary); }
+    .cta-pro     { background: var(--grad-accent); color: #fff; box-shadow: 0 4px 20px rgba(93,93,245,0.4); }
+    .cta-pro:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(93,93,245,0.55); }
+    .cta-max     { background: var(--grad-gold); color: var(--bg-void); box-shadow: 0 4px 20px rgba(245,200,66,0.35); }
+    .cta-max:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(245,200,66,0.5); }
+
+    .divider-line { height: 1px; background: var(--border-subtle); margin-bottom: 1.5rem; }
+    .feat-group-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 0.75rem; }
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
+    .feat-list li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+    .feat-list li .f-icon { font-size: 0.85rem; flex-shrink: 0; margin-top: 1px; }
+    .feat-list li.locked { color: var(--text-dim); }
+
+    /* COMPARISON TABLE */
+    .compare-section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .compare-title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; }
+    .compare-table { width: 100%; border-collapse: collapse; }
+    .compare-table th { padding: 1rem; font-size: 0.8rem; font-weight: 700; text-align: center; background: var(--bg-card); border-bottom: 2px solid var(--border-soft); }
+    .compare-table th:first-child { text-align: left; }
+    .compare-table td { padding: 0.85rem 1rem; font-size: 0.875rem; text-align: center; border-bottom: 1px solid var(--border-subtle); }
+    .compare-table td:first-child { text-align: left; color: var(--text-secondary); }
+    .compare-table tr:hover td { background: var(--bg-elevated); }
+    .compare-table .cat-row td { background: var(--bg-deep); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); padding: 0.5rem 1rem; }
+    .check-yes { color: var(--accent-green); font-size: 1rem; }
+    .check-no  { color: var(--text-dim); font-size: 1rem; }
+    .check-partial { color: var(--accent-gold); font-size: 0.8rem; font-weight: 600; }
+
+    /* FAQ */
+    .faq-section { padding: 4rem 2rem; max-width: 720px; margin: 0 auto; }
+    .faq-title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; text-align: center; margin-bottom: 2rem; }
+    .faq-item { border-bottom: 1px solid var(--border-subtle); }
+    .faq-q { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; cursor: pointer; font-weight: 600; font-size: 0.95rem; gap: 1rem; }
+    .faq-q .faq-arrow { color: var(--text-muted); transition: var(--t-mid); flex-shrink: 0; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); color: var(--blue-200); }
+    .faq-a { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.7; padding-bottom: 1rem; display: none; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* FOOTER */
+    .pricing-footer { background: var(--bg-deep); border-top: 1px solid var(--border-subtle); padding: 2rem; text-align: center; }
+    .pricing-footer p { font-size: 0.8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html" class="active">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="pricing-hero">
+  <div class="orb1"></div><div class="orb2"></div>
+  <div style="position:relative;z-index:1">
+    <div class="section-label" style="margin-bottom:1.25rem">💎 Simple, Transparent Pricing</div>
+    <h1>Start Free.<br><span style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Scale as You Grow.</span></h1>
+    <p>No hidden fees. No complicated tiers. Choose the plan that matches your research intensity.</p>
+    <div class="toggle-wrap" id="billingToggle">
+      <button class="toggle-btn active" id="btnMonthly" onclick="setBilling('monthly')">Monthly</button>
+      <button class="toggle-btn" id="btnAnnual" onclick="setBilling('annual')">Annual <span class="save-badge">Save 20%</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<div class="plans-container">
+  <div class="plans-row">
+
+    <!-- FREE -->
+    <div class="plan-box animate-fade-up" data-delay="1">
+      <div class="plan-tier">Starter</div>
+      <div class="plan-name">Free</div>
+      <div class="plan-desc">Perfect for exploring the platform and getting daily market insights.</div>
+      <div class="price-wrap">
+        <div class="price-main">
+          <span class="price-curr">₹</span>
+          <span class="price-num">0</span>
+          <span class="price-per">/ forever</span>
+        </div>
+        <div class="price-annual" style="visibility:hidden">placeholder</div>
+      </div>
+      <button class="plan-cta cta-free" onclick="window.location.href='signup.html?plan=free'">🌱 Get Started Free</button>
+      <div class="divider-line"></div>
+      <div class="feat-group-title">What's Included</div>
+      <ul class="feat-list">
+        <li><span class="f-icon">✅</span> Daily market insights & commentary</li>
+        <li><span class="f-icon">✅</span> Basic price charts (up to 5 stocks)</li>
+        <li><span class="f-icon">✅</span> Watchlist — 5 stocks max</li>
+        <li><span class="f-icon">✅</span> NSE/BSE index data (NIFTY, SENSEX)</li>
+        <li><span class="f-icon">✅</span> News feed (delayed 15 min)</li>
+        <li><span class="f-icon">✅</span> Basic portfolio tracker</li>
+        <li class="locked"><span class="f-icon">🔒</span> Research reports</li>
+        <li class="locked"><span class="f-icon">🔒</span> DCF Valuation engine</li>
+        <li class="locked"><span class="f-icon">🔒</span> Monte Carlo simulation</li>
+        <li class="locked"><span class="f-icon">🔒</span> AI price projections</li>
+      </ul>
+    </div>
+
+    <!-- PRO (FEATURED) -->
+    <div class="plan-box featured animate-fade-up" data-delay="2">
+      <div class="popular-chip">⭐ Most Popular</div>
+      <div class="plan-tier">Professional</div>
+      <div class="plan-name" style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Pro</div>
+      <div class="plan-desc">For serious retail investors who need institutional-grade tools.</div>
+      <div class="price-wrap">
+        <div class="price-main">
+          <span class="price-curr">₹</span>
+          <span class="price-num" id="proPrice">499</span>
+          <span class="price-per">/ month</span>
+        </div>
+        <div class="price-annual" id="proAnnual" style="visibility:hidden">Billed ₹4,791 / year (save ₹1,197)</div>
+      </div>
+      <button class="plan-cta cta-pro" onclick="window.location.href='signup.html?plan=pro'">⚡ Start Pro Trial →</button>
+      <div class="divider-line"></div>
+      <div class="feat-group-title">Everything in Free, plus:</div>
+      <ul class="feat-list">
+        <li><span class="f-icon">✅</span> Unlimited watchlist & charts</li>
+        <li><span class="f-icon">✅</span> AI-generated research reports</li>
+        <li><span class="f-icon">✅</span> DCF Valuation engine (automated)</li>
+        <li><span class="f-icon">✅</span> Monte Carlo simulation (10K paths)</li>
+        <li><span class="f-icon">✅</span> Derivatives & F&O data (NSE)</li>
+        <li><span class="f-icon">✅</span> Currency & Forex analysis</li>
+        <li><span class="f-icon">✅</span> Commodities tracking (Gold, Oil)</li>
+        <li><span class="f-icon">✅</span> Stock screener (50+ filters)</li>
+        <li><span class="f-icon">✅</span> Real-time news feed</li>
+        <li class="locked"><span class="f-icon">🔒</span> AI Price Projections (ML)</li>
+      </ul>
+    </div>
+
+    <!-- MAX -->
+    <div class="plan-box animate-fade-up" data-delay="3">
+      <div class="plan-tier">Institutional</div>
+      <div class="plan-name" style="background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Max</div>
+      <div class="plan-desc">The complete arsenal. Everything MarketLens has to offer, unrestricted.</div>
+      <div class="price-wrap">
+        <div class="price-main">
+          <span class="price-curr">₹</span>
+          <span class="price-num" id="maxPrice">999</span>
+          <span class="price-per">/ month</span>
+        </div>
+        <div class="price-annual" id="maxAnnual" style="visibility:hidden">Billed ₹9,590 / year (save ₹2,398)</div>
+      </div>
+      <button class="plan-cta cta-max" onclick="window.location.href='signup.html?plan=max'">🚀 Start Max Trial →</button>
+      <div class="divider-line"></div>
+      <div class="feat-group-title">Everything in Pro, plus:</div>
+      <ul class="feat-list">
+        <li><span class="f-icon" style="color:var(--accent-gold)">✅</span> AI Price Projections (LSTM model)</li>
+        <li><span class="f-icon" style="color:var(--accent-gold)">✅</span> Deep AI fundamental analysis</li>
+        <li><span class="f-icon" style="color:var(--accent-gold)">✅</span> Full AI Terminal (all commands)</li>
+        <li><span class="f-icon" style="color:var(--accent-gold)">✅</span> Portfolio risk analytics (VaR)</li>
+        <li><span class="f-icon" style="color:var(--accent-gold)">✅</span> Macro economic overlay</li>
+        <li><span class="f-icon">✅</span> Priority data refresh (real-time)</li>
+        <li><span class="f-icon">✅</span> Export reports (Excel/PDF)</li>
+        <li><span class="f-icon">✅</span> Smart email alerts & signals</li>
+        <li><span class="f-icon">✅</span> Sector rotation analysis</li>
+        <li><span class="f-icon">✅</span> Dedicated support</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- TRUST STRIP -->
+  <div style="display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;margin-top:3rem;padding:2rem;border-top:1px solid var(--border-subtle)">
+    <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary)">🔒 Secure Payments</div>
+    <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary)">↩️ Cancel Anytime</div>
+    <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary)">🎁 7-day Free Trial</div>
+    <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary)">🎓 Academic Project</div>
+  </div>
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="compare-section">
+  <h2 class="compare-title">Full Feature <span style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Comparison</span></h2>
+  <div style="overflow-x:auto">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width:40%">Feature</th>
+          <th>Free</th>
+          <th style="color:var(--blue-200)">⚡ Pro</th>
+          <th style="color:var(--accent-gold)">🚀 Max</th>
+        </tr>
+      </thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="faq-section">
+  <h2 class="faq-title">Frequently Asked <span style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Questions</span></h2>
+  <div id="faqList"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="pricing-footer">
+  <p>© 2025 MarketLens — Academic Project. Not financial advice. Prices simulated for demonstration purposes.</p>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  let billing = 'monthly';
+  function setBilling(type) {
+    billing = type;
+    document.getElementById('btnMonthly').classList.toggle('active', type==='monthly');
+    document.getElementById('btnAnnual').classList.toggle('active', type==='annual');
+
+    if (type === 'annual') {
+      document.getElementById('proPrice').textContent = '399';
+      document.getElementById('maxPrice').textContent = '799';
+      document.getElementById('proAnnual').style.visibility = 'visible';
+      document.getElementById('maxAnnual').style.visibility = 'visible';
+    } else {
+      document.getElementById('proPrice').textContent = '499';
+      document.getElementById('maxPrice').textContent = '999';
+      document.getElementById('proAnnual').style.visibility = 'hidden';
+      document.getElementById('maxAnnual').style.visibility = 'hidden';
+    }
+  }
+
+  // Comparison Table
+  const compareRows = [
+    { cat: 'Market Data' },
+    { feat: 'Index data (NIFTY, SENSEX)', free: true, pro: true, max: true },
+    { feat: 'Real-time stock prices', free: '15-min delay', pro: true, max: true },
+    { feat: 'Watchlist stocks', free: '5 stocks', pro: 'Unlimited', max: 'Unlimited' },
+    { feat: 'Price charts', free: 'Basic (5)', pro: 'Advanced', max: 'Advanced' },
+    { cat: 'Research & Analysis' },
+    { feat: 'Daily market insights', free: true, pro: true, max: true },
+    { feat: 'AI research reports', free: false, pro: true, max: true },
+    { feat: 'DCF Valuation engine', free: false, pro: true, max: true },
+    { feat: 'Monte Carlo simulation', free: false, pro: true, max: true },
+    { feat: 'Stock screener', free: false, pro: '50+ filters', max: '100+ filters' },
+    { feat: 'AI price projections (ML)', free: false, pro: false, max: true },
+    { feat: 'Deep AI analysis', free: false, pro: false, max: true },
+    { cat: 'Asset Classes' },
+    { feat: 'Equities (NSE/BSE)', free: true, pro: true, max: true },
+    { feat: 'Derivatives & F&O', free: false, pro: true, max: true },
+    { feat: 'Currency / Forex', free: false, pro: true, max: true },
+    { feat: 'Commodities (Gold, Oil)', free: false, pro: true, max: true },
+    { cat: 'Terminal' },
+    { feat: 'AI Terminal access', free: 'Limited', pro: 'Standard', max: 'Full' },
+    { feat: 'Terminal commands', free: '5', pro: '15', max: 'All' },
+    { cat: 'Tools & Exports' },
+    { feat: 'Portfolio risk analytics', free: false, pro: false, max: true },
+    { feat: 'Export to Excel/PDF', free: false, pro: false, max: true },
+    { feat: 'Email alerts & signals', free: false, pro: false, max: true },
+  ];
+
+  function renderValue(v) {
+    if (v === true) return '<span class="check-yes">✓</span>';
+    if (v === false) return '<span class="check-no">—</span>';
+    return `<span class="check-partial">${v}</span>`;
+  }
+
+  document.getElementById('compareBody').innerHTML = compareRows.map(r => {
+    if (r.cat) return `<tr class="cat-row"><td colspan="4">${r.cat}</td></tr>`;
+    return `<tr>
+      <td>${r.feat}</td>
+      <td>${renderValue(r.free)}</td>
+      <td>${renderValue(r.pro)}</td>
+      <td>${renderValue(r.max)}</td>
+    </tr>`;
+  }).join('');
+
+  // FAQ
+  const faqs = [
+    { q: 'Is this a real payment platform?', a: 'No — MarketLens is an academic university project. All payment flows are simulated for demonstration purposes. No real money is processed.' },
+    { q: 'Can I upgrade or downgrade my plan?', a: 'Yes. In the demo, you can create multiple accounts with different plans to test all features. In a production build, plan management would be handled via a billing portal.' },
+    { q: 'What market data is used?', a: 'For this academic version, market data is simulated with realistic randomized values. A production version would integrate NSE/BSE APIs or financial data providers like Alpha Vantage or Zerodha Kite.' },
+    { q: 'What is Monte Carlo simulation?', a: 'Monte Carlo simulation models thousands of possible price paths using historical volatility and drift. It gives you a probability distribution of future outcomes, helping assess risk and return scenarios for any stock or portfolio.' },
+    { q: 'What AI models power MarketLens?', a: 'The terminal uses rule-based AI with financial formulas for the demo. A production version would integrate OpenAI/Anthropic for natural language analysis, and LSTM neural networks for price projection.' },
+    { q: 'Is there a free trial for paid plans?', a: 'Yes — all paid plans include a 7-day free trial (simulated in this demo). No credit card required to start the trial.' },
+  ];
+
+  document.getElementById('faqList').innerHTML = faqs.map((f, i) => `
+    <div class="faq-item" id="faq${i}">
+      <div class="faq-q" onclick="toggleFaq(${i})">
+        <span>${f.q}</span>
+        <span class="faq-arrow">▼</span>
+      </div>
+      <div class="faq-a">${f.a}</div>
+    </div>`).join('');
+
+  function toggleFaq(i) {
+    const item = document.getElementById(`faq${i}`);
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+</script>
+</body>
+</html>

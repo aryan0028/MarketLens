@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency — MarketLens</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .page-top { padding:calc(var(--nav-h)+36px+2rem) 0 2rem; background:var(--grad-hero); border-bottom:1px solid var(--border-subtle); }
+    .page-top h1 { font-family:var(--font-display); font-size:2rem; font-weight:800; }
+    .fx-card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.25rem; cursor:pointer; transition:var(--t-mid); }
+    .fx-card:hover { border-color:var(--border-mid); transform:translateY(-2px); }
+    .fx-card.active { border-color:var(--blue-300); background:rgba(93,93,245,0.08); }
+    .fx-pair { font-weight:800; font-size:0.9rem; margin-bottom:0.3rem; }
+    .fx-rate { font-family:var(--font-mono); font-size:1.4rem; font-weight:700; margin-bottom:0.2rem; }
+    .fx-chg  { font-family:var(--font-mono); font-size:0.8rem; }
+    .fx-bid-ask { display:flex; gap:1rem; font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem; }
+    .converter-box { background:var(--bg-card); border:1px solid var(--border-soft); border-radius:var(--radius-xl); padding:2rem; }
+    .convert-row { display:flex; align-items:center; gap:1rem; }
+    .convert-input { flex:1; font-size:1.5rem !important; font-family:var(--font-mono) !important; font-weight:700 !important; text-align:center; }
+    .swap-btn { background:rgba(93,93,245,0.15); border:1px solid rgba(93,93,245,0.3); border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.2rem; transition:var(--t-fast); flex-shrink:0; }
+    .swap-btn:hover { background:rgba(93,93,245,0.25); transform:rotate(180deg); }
+    .trade-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    @media(max-width:700px){ .trade-form-grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<!-- TICKER BAR -->
+<div class="ticker-bar" style="margin-top:0">
+  <div class="ticker-wrap" id="tickerWrap"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">Market<span>Lens</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="markets.html">Markets</a></li>
+    <li><a href="blog.html">Research</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <!-- Populated by main.js updateNavForAuth() -->
+    <a href="login.html" class="btn btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+    <a href="markets.html" class="sidebar-link"><span class="icon">📊</span> Markets</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Assets</div>
+    <a href="derivatives.html" class="sidebar-link"><span class="icon">📉</span> Derivatives</a>
+    <a href="currency.html" class="sidebar-link active"><span class="icon">💱</span> Currency</a>
+    <a href="commodities.html" class="sidebar-link"><span class="icon">🥇</span> Commodities</a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="section-label mb-2">💱 Forex</div>
+  <h1 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;margin-bottom:0.25rem">Currency Markets</h1>
+  <p style="color:var(--text-secondary);margin-bottom:2rem">Live Forex rates, INR pairs, converter & trade simulation</p>
+
+  <!-- LOCKED CHECK -->
+  <div id="lockedView" style="display:none;text-align:center;padding:4rem;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);margin-bottom:2rem">
+    <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+    <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.5rem">Pro Feature</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">Currency analysis requires Pro or Max plan</p>
+    <a href="pricing.html" class="btn btn-primary btn-lg">Upgrade to Pro →</a>
+  </div>
+
+  <div id="mainContent">
+    <!-- FOREX PAIRS -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem" id="fxPairs"></div>
+
+    <!-- CHART + CONVERTER -->
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="section-header">
+          <h3 id="chartPairTitle">📈 USD/INR Live Chart</h3>
+          <div class="tabs" style="margin:0">
+            <button class="tab-btn active" onclick="loadFxChart('1D',this)">1D</button>
+            <button class="tab-btn" onclick="loadFxChart('1W',this)">1W</button>
+            <button class="tab-btn" onclick="loadFxChart('1M',this)">1M</button>
+          </div>
+        </div>
+        <div style="height:260px"><canvas id="fxChart"></canvas></div>
+      </div>
+
+      <div class="converter-box">
+        <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.5rem">💱 Currency Converter</h3>
+        <div class="convert-row mb-3">
+          <select class="form-input" id="convFrom" onchange="convertCurrency()" style="width:100px">
+            <option>USD</option><option>EUR</option><option>GBP</option><option selected>INR</option><option>JPY</option>
+          </select>
+          <input type="number" class="form-input convert-input" id="convAmt" value="10000" oninput="convertCurrency()">
+        </div>
+        <div style="text-align:center;margin-bottom:1rem">
+          <button class="swap-btn" onclick="swapCurrencies()">⇅</button>
+        </div>
+        <div class="convert-row">
+          <select class="form-input" id="convTo" onchange="convertCurrency()" style="width:100px">
+            <option selected>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>JPY</option>
+          </select>
+          <input type="number" class="form-input convert-input" id="convResult" readonly placeholder="Result">
+        </div>
+        <div style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);text-align:center" id="convRate">Rate: —</div>
+      </div>
+    </div>
+
+    <!-- TRADE SIMULATOR -->
+    <div class="card mb-4">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">📊 Forex Trade Simulator</h3>
+      <div class="trade-form-grid">
+        <div>
+          <div class="form-group">
+            <label class="form-label">Currency Pair</label>
+            <select class="form-input" id="tradePair">
+              <option>USD/INR</option><option>EUR/INR</option><option>GBP/INR</option><option>EUR/USD</option><option>USD/JPY</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Direction</label>
+            <select class="form-input" id="tradeDir"><option>BUY (Long)</option><option>SELL (Short)</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lot Size</label>
+            <input type="number" class="form-input" id="tradeLot" value="1" min="1" max="100">
+          </div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label class="form-label">Entry Price</label>
+            <input type="number" class="form-input" id="tradeEntry" value="83.42" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Price</label>
+            <input type="number" class="form-input" id="tradeTarget" value="84.00" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stop Loss</label>
+            <input type="number" class="form-input" id="tradeSL" value="83.00" step="0.01">
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcTrade()">Calculate Trade</button>
+      <div id="tradeResult" style="margin-top:1rem;display:none"></div>
+    </div>
+
+    <!-- ECONOMIC INDICATORS -->
+    <div class="card">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin-bottom:1.25rem">🌍 Key Economic Indicators</h3>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Indicator</th><th>Country</th><th>Value</th><th>Previous</th><th>Change</th><th>Impact</th></tr></thead>
+          <tbody id="econTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+<script src="/static/js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    if (!Auth.canAccess('currency')) {
+      document.getElementById('mainContent').style.display = 'none';
+      document.getElementById('lockedView').style.display = 'block';
+      return;
+    }
+    buildFxPairs(); buildFxChart('1D'); convertCurrency(); buildEconTable();
+  });
+
+  const FX_RATES = {
+    'USD/INR':{rate:83.42,chg:-0.12,up:false}, 'EUR/INR':{rate:90.15,chg:+0.34,up:true},
+    'GBP/INR':{rate:105.60,chg:+0.21,up:true}, 'JPY/INR':{rate:0.557,chg:-0.08,up:false},
+    'EUR/USD':{rate:1.081,chg:+0.45,up:true},  'GBP/USD':{rate:1.266,chg:+0.32,up:true},
+  };
+
+  function buildFxPairs() {
+    const pairs = Object.entries(FX_RATES);
+    document.getElementById('fxPairs').innerHTML = pairs.map(([pair,d],i) => `
+      <div class="fx-card${i===0?' active':''}" onclick="selectPair('${pair}',this)">
+        <div class="fx-pair">💱 ${pair}</div>
+        <div class="fx-rate">${d.rate}</div>
+        <div class="fx-chg ${d.up?'text-green':'text-red'}">${d.up?'▲':'▼'} ${d.up?'+':''}${d.chg}%</div>
+        <div class="fx-bid-ask">
+          <span>Bid: ${(d.rate-0.01).toFixed(3)}</span>
+          <span>Ask: ${(d.rate+0.01).toFixed(3)}</span>
+        </div>
+      </div>`).join('');
+  }
+
+  function selectPair(pair, el) {
+    document.querySelectorAll('.fx-card').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('chartPairTitle').textContent = `📈 ${pair} Live Chart`;
+    buildFxChart('1D');
+  }
+
+  let fxChartInst = null;
+  function buildFxChart(period) {
+    const ctx = document.getElementById('fxChart').getContext('2d');
+    const data = ChartUtils.generatePriceData(period==='1D'?48:period==='1W'?7:30, 83.2, 0.003);
+    if (fxChartInst) fxChartInst.destroy();
+    const grad = ChartUtils.gradient(ctx,'0,212,255');
+    fxChartInst = new Chart(ctx, {
+      type:'line',
+      data:{labels:data.map(d=>d.x),datasets:[{data:data.map(d=>d.y),borderColor:'var(--accent-cyan)',borderWidth:2,backgroundColor:grad,fill:true,tension:0.4,pointRadius:0}]},
+      options:{...ChartUtils.defaultOptions(),animation:{duration:400}}
+    });
+  }
+
+  function loadFxChart(p, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    buildFxChart(p);
+  }
+
+  // Converter
+  const CONV_RATES = {USD:1,EUR:0.924,GBP:0.790,INR:83.42,JPY:150.3};
+  function convertCurrency() {
+    const from = document.getElementById('convFrom').value;
+    const to   = document.getElementById('convTo').value;
+    const amt  = parseFloat(document.getElementById('convAmt').value)||0;
+    const rate = CONV_RATES[to]/CONV_RATES[from];
+    const result = (amt * rate).toFixed(2);
+    document.getElementById('convResult').value = result;
+    document.getElementById('convRate').textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+  }
+  function swapCurrencies() {
+    const f = document.getElementById('convFrom');
+    const t = document.getElementById('convTo');
+    [f.value, t.value] = [t.value, f.value];
+    convertCurrency();
+  }
+
+  // Trade calc
+  function calcTrade() {
+    const entry  = parseFloat(document.getElementById('tradeEntry').value);
+    const target = parseFloat(document.getElementById('tradeTarget').value);
+    const sl     = parseFloat(document.getElementById('tradeSL').value);
+    const lot    = parseFloat(document.getElementById('tradeLot').value);
+    const dir    = document.getElementById('tradeDir').value;
+    const isLong = dir.includes('BUY');
+
+    const profitPips = isLong ? target-entry : entry-target;
+    const lossPips   = isLong ? entry-sl     : sl-entry;
+    const rr         = (profitPips/lossPips).toFixed(2);
+    const profit     = (profitPips*1000*lot).toFixed(0);
+    const loss       = (lossPips*1000*lot).toFixed(0);
+
+    const el = document.getElementById('tradeResult');
+    el.style.display = 'block';
+    el.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:1rem;background:var(--bg-elevated);border-radius:var(--radius-md)">
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.3rem">TARGET P&L</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--accent-green)">₹+${parseInt(profit).toLocaleString()}</div></div>
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.3rem">MAX LOSS</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--accent-red)">₹-${parseInt(loss).toLocaleString()}</div></div>
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.3rem">RISK:REWARD</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--accent-gold)">1 : ${rr}</div></div>
+        <div style="text-align:center"><div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.3rem">VERDICT</div><div style="font-size:0.875rem;font-weight:700;color:${rr>=1.5?'var(--accent-green)':'var(--accent-red)'}">${rr>=2?'✅ GOOD TRADE':rr>=1.5?'⚠️ ACCEPTABLE':'❌ POOR R:R'}</div></div>
+      </div>`;
+    showToast(`Trade calculated. R:R = 1:${rr}`, rr>=1.5?'success':'warning');
+  }
+
+  // Economic indicators
+  const ECON = [
+    {name:'GDP Growth',country:'India',val:'6.8%',prev:'6.5%',chg:'+0.3%',up:true,impact:'High'},
+    {name:'CPI Inflation',country:'India',val:'4.87%',prev:'5.1%',chg:'-0.23%',up:false,impact:'High'},
+    {name:'Fed Funds Rate',country:'USA',val:'5.25%',prev:'5.50%',chg:'-0.25%',up:false,impact:'High'},
+    {name:'ECB Rate',country:'EU',val:'3.75%',prev:'4.00%',chg:'-0.25%',up:false,impact:'Medium'},
+    {name:'Repo Rate',country:'India',val:'6.50%',prev:'6.50%',chg:'0%',up:null,impact:'High'},
+    {name:'Trade Deficit',country:'India',val:'-$23.8B',prev:'-$25.4B',chg:'-6.3%',up:true,impact:'Medium'},
+  ];
+
+  document.getElementById('econTable').innerHTML = ECON.map(e => `
+    <tr>
+      <td><strong>${e.name}</strong></td>
+      <td style="color:var(--text-muted)">${e.country}</td>
+      <td><strong>${e.val}</strong></td>
+      <td style="color:var(--text-muted)">${e.prev}</td>
+      <td class="${e.up===true?'badge-up':e.up===false?'badge-down':''}">${e.up===true?'▲':e.up===false?'▼':'—'} ${e.chg}</td>
+      <td><span style="font-size:0.75rem;font-weight:700;color:${e.impact==='High'?'var(--accent-red)':e.impact==='Medium'?'var(--accent-gold)':'var(--text-muted)'}">${e.impact}</span></td>
+    </tr>`).join('');
+
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50));
+</script>
+</body>
+</html>

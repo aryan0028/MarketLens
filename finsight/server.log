@@ -1,0 +1,435 @@
+
+╔══════════════════════════════════════════╗
+║  MarketLens — AI Equity Research Platform  ║
+║  Academic Project — University Demo      ║
+╠══════════════════════════════════════════╣
+║  Starting server at: http://127.0.0.1:5001  ║
+║                                          ║
+║  Demo accounts:                          ║
+║  free@marketlens.in / demo123              ║
+║  pro@marketlens.in  / demo123              ║
+║  max@marketlens.in  / demo123              ║
+╚══════════════════════════════════════════╝
+    
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5001
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 447-234-205
+127.0.0.1 - - [02/May/2026 12:50:41] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:50:41] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:50:41] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:50:41] "GET /static/css/main.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:50:42] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 12:50:59] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:50:59] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:50:59] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:18] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:52:18] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:18] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:37] "GET /markets.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:52:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:37] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:54] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:52:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:52:54] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:53:04] "GET /valuation.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:53:04] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:53:04] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:53:47] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:53:48] "GET /static/css/main.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:53:48] "GET /static/images/hero_terminal.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:53:48] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:53:49] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 12:53:49] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 12:53:49] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 12:53:49] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 12:54:13] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:54:13] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:54:13] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:54:13] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:57:55] "GET /markets.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 12:57:55] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 12:57:55] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:01:58] "GET /blog.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:01:59] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:01:59] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:17] "GET /pricing.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:02:18] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:18] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:19] "GET /about.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:02:19] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:19] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:21] "GET /blog.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:02:21] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:21] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:42] "GET /pricing.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:02:42] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:02:42] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:03:11] "GET /about.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:03:11] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:03:11] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:09:52] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:09:53] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:09:53] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:09:56] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:09:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:09:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:12:15] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:12:15] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:12:15] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:12:36] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:12:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:12:37] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:10] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:14:10] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:10] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:16] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:14:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:16] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:46] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:14:46] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:46] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:46] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:50] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:14:50] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:14:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:06] "GET /terminal.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:15:06] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:06] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:21] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:15:21] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:21] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:23] "GET /markets.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:15:23] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:23] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:29] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:15:29] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:29] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:31] "GET /valuation.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:15:31] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:15:31] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:50] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:50] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:50] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:50] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:53] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:53] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:53] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:53] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:53] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:54] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:54] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:55] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:17:55] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:17:55] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:48] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:18:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:48] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:49] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:18:49] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:49] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:49] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:51] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:18:51] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:18:51] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:19:33] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:19:33] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:19:33] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:21] "POST /api/auth/register HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:33] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:33] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:33] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:45] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:45] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:45] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:45] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:50] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:50] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:53] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:53] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:53] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:56] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:20:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:20:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:01] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:22:30] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:22:30] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:45] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:22:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:22:45] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:45] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:45] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:58] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:22:58] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:22:58] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:24:27] "POST /api/auth/register HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:25:12] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:25:13] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:25:13] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:26:56] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:26:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:26:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:27:52] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:27:53] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:27:53] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:29:07] "GET /signup.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:29:07] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:29:07] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:30:53] "POST /api/auth/register HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:31:08] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:31:08] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:31:08] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:34:44] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:34:44] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:34:44] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:34:44] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:34:44] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:34:46] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:34:46] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:34:46] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:35:19] "[31m[1mPOST /api/auth/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [02/May/2026 13:35:29] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:35:29] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:35:29] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:35:29] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:40:28] "GET /montecarlo.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:40:29] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:40:29] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:41:33] "GET /projection.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:41:33] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:41:33] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:42:37] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:42:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:42:37] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:44:25] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:44:25] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:44:25] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:44:54] "GET /currency.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:44:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:44:54] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:45:30] "GET /commodities.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 13:45:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 13:45:30] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+ * Detected change in '/Users/aryanundhad/Downloads/finsight/app.py', reloading
+
+╔══════════════════════════════════════════╗
+║  MarketLens — AI Equity Research Platform  ║
+║  Academic Project — University Demo      ║
+╠══════════════════════════════════════════╣
+║  Starting server at: http://127.0.0.1:5001  ║
+║                                          ║
+║  Demo accounts:                          ║
+║  free@marketlens.in / demo123              ║
+║  pro@marketlens.in  / demo123              ║
+║  max@marketlens.in  / demo123              ║
+╚══════════════════════════════════════════╝
+    
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 447-234-205
+127.0.0.1 - - [02/May/2026 16:08:56] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:08:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:08:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:13] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:09:40] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:09:40] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:40] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:51] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:09:51] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:09:51] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:51] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:51] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:59] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:09:59] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:09:59] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:10:25] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:10:37] "GET /admin.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:10:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:10:37] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:10:37] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:11:33] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:13:45] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:13:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:13:45] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:45] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:45] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:48] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:13:48] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:56] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:13:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:13:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:04] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:20] "[31m[1mPOST /api/auth/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [02/May/2026 16:14:21] "[31m[1mPOST /api/auth/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [02/May/2026 16:14:22] "[31m[1mPOST /api/auth/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [02/May/2026 16:14:22] "[31m[1mPOST /api/auth/login HTTP/1.1[0m" 401 -
+127.0.0.1 - - [02/May/2026 16:14:25] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:25] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:25] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:28] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:28] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:28] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:34] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:34] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:34] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:34] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:34] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:36] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:36] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:36] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:42] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:44] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:44] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:44] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:44] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:46] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:46] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:46] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:50] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:50] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:52] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:52] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:52] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:55] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:55] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:55] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:55] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:56] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:14:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:14:56] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:05] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:15:32] "GET /commodities.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:15:33] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:33] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:35] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:15:35] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:15:35] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:35] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:35] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:35] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:35] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:36] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:15:37] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:15:45] "POST /api/auth/login HTTP/1.1" 200 -
+ * Detected change in '/Users/aryanundhad/Downloads/finsight/rename_branding_v2.py', reloading
+
+╔══════════════════════════════════════════╗
+║  MarketLens — AI Equity Research Platform  ║
+║  Academic Project — University Demo      ║
+╠══════════════════════════════════════════╣
+║  Starting server at: http://127.0.0.1:5001  ║
+║                                          ║
+║  Demo accounts:                          ║
+║  free@marketlens.in / demo123              ║
+║  pro@marketlens.in  / demo123              ║
+║  max@marketlens.in  / demo123              ║
+╚══════════════════════════════════════════╝
+    
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 447-234-205
+127.0.0.1 - - [02/May/2026 16:24:30] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:24:30] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:24:30] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:24:30] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [02/May/2026 16:24:55] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:04] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:04] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:04] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:06] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:07] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:07] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:11] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:11] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:11] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:14] "GET /pricing.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:14] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:14] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:37] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:54] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:25:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:25:54] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:07] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:26:07] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:26:07] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:07] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:07] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:16] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:26:16] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:45] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:26:55] "GET /admin.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:26:55] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:55] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:26:55] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:27:06] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:27:06] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:27:06] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:27:30] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:27:30] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:27:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:27:41] "GET /pricing.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:27:41] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:27:41] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:07] "GET /signup.html?plan=pro HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:28:07] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:07] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:16] "GET /dashboard.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:28:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:16] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:27] "GET /admin.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:28:27] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:27] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:27] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:28:50] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:28:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:28:50] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:09] "GET /admin.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:29:09] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:09] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:09] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:29:22] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:29:22] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:29:22] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:22] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:22] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:33] "GET /login.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:29:33] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:29:33] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:30:17] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:30:30] "GET /derivatives.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:30:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:30:30] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:30:44] "GET /terminal.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:30:44] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:30:44] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:31:08] "POST /api/auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:31:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/May/2026 16:31:08] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:31:08] "[36mGET /static/css/main.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [02/May/2026 16:31:08] "[36mGET /static/images/hero_terminal.png HTTP/1.1[0m" 304 -
+
+╔══════════════════════════════════════════╗
+║  MarketLens — AI Equity Research Platform  ║
+║  Academic Project — University Demo      ║
+╠══════════════════════════════════════════╣
+║  Starting server at: http://127.0.0.1:5001  ║
+║                                          ║
+║  Demo accounts:                          ║
+║  free@marketlens.in / demo123              ║
+║  pro@marketlens.in  / demo123              ║
+║  max@marketlens.in  / demo123              ║
+╚══════════════════════════════════════════╝
+    
